@@ -4,6 +4,10 @@
 # Experiment output directories
 sonnet_cot_experiment/
 
+# Large data files
+summary.tsv
+summary.zip
+
 # Python cache
 __pycache__/
 *.pyc
