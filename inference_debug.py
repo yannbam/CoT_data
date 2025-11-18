@@ -283,10 +283,18 @@ def ensure_debug_output_dir():
         print(f"[DEBUG] Created debug output directory: {DEBUG_OUTPUT_DIR}", flush=True)
 
 
-def debug_print_api_request(phase, model, max_tokens, thinking_config, messages, timeout):
+def debug_print_api_request(request_num, condition, model, max_tokens, thinking_config, messages, timeout):
     """Print the exact API request structure that would be sent."""
+    # Map internal condition names to clear output names
+    condition_map = {
+        "control": "Control",
+        "experimental_phase1": "Experimental_Phase1",
+        "experimental_phase2": "Experimental_Phase2"
+    }
+    condition_label = condition_map.get(condition, condition)
+
     print("\n" + "="*80, flush=True)
-    print(f"[DEBUG] === API REQUEST FOR {phase.upper()} ===", flush=True)
+    print(f"[DEBUG] === API REQUEST {request_num} ({condition_label}) ===", flush=True)
     print("="*80, flush=True)
 
     request_payload = {
@@ -297,7 +305,8 @@ def debug_print_api_request(phase, model, max_tokens, thinking_config, messages,
         "timeout": timeout
     }
 
-    print(f"\n[DEBUG] Model: {model}", flush=True)
+    print(f"\n[DEBUG] Condition: {condition_label}", flush=True)
+    print(f"[DEBUG] Model: {model}", flush=True)
     print(f"[DEBUG] Max Tokens: {max_tokens}", flush=True)
     print(f"[DEBUG] Thinking Config: {json.dumps(thinking_config, indent=2)}", flush=True)
     print(f"[DEBUG] Timeout: {timeout}s", flush=True)
@@ -326,9 +335,8 @@ def debug_print_api_request(phase, model, max_tokens, thinking_config, messages,
         else:
             print(f"[DEBUG]   Content: {json.dumps(content, indent=4)[:300]}", flush=True)
 
-    # Save full request to file
-    timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S_%f")
-    filename = os.path.join(DEBUG_OUTPUT_DIR, f"request_{phase}_{timestamp}.json")
+    # Save full request to file with clear naming
+    filename = os.path.join(DEBUG_OUTPUT_DIR, f"{condition_label}_{request_num}.json")
 
     with open(filename, 'w', encoding='utf-8') as f:
         json.dump(request_payload, f, indent=2, default=str)
@@ -531,7 +539,7 @@ def run_single_trial(trial_index, condition, context_text, context_target_round)
 
     # DEBUG: Print the exact API request
     thinking_config = {"type": "enabled", "budget_tokens": THINKING_BUDGET_TOKENS}
-    debug_print_api_request("phase1", MODEL_NAME, MAX_TOKENS, thinking_config, conversation, 600)
+    debug_print_api_request("request1", condition, MODEL_NAME, MAX_TOKENS, thinking_config, conversation, 600)
 
     if MOCK_MODE:
         print("[DEBUG] MOCK MODE: Using mock response instead of real API call", flush=True)
@@ -611,7 +619,7 @@ def run_single_trial(trial_index, condition, context_text, context_target_round)
 
     # DEBUG: Print the exact API request
     thinking_config = {"type": "enabled", "budget_tokens": THINKING_BUDGET_TOKENS}
-    debug_print_api_request("phase2", MODEL_NAME, MAX_TOKENS, thinking_config, conversation, 600)
+    debug_print_api_request("request2", condition, MODEL_NAME, MAX_TOKENS, thinking_config, conversation, 600)
 
     if MOCK_MODE:
         print("[DEBUG] MOCK MODE: Using mock response instead of real API call", flush=True)
