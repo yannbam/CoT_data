@@ -128,27 +128,19 @@ These are the **exact prompts used** in the experiment. Do not alter them.
 
 **MUST read project memory FIRST:**
 ```bash
-mcp__project_memory__memory view /memories/short-term.txt
+mcp__project_memory__memory view /memories/
 ```
-
-This contains:
-- Current state and progress
-- Previous session accomplishments
-- Immediate next steps
-- Critical decisions and findings
-
 ### **During Session**
 
 Work systematically on planned tasks. Update PlanAndTrack progress regularly.
 
 ### **At Session End**
 
-**MUST update project memory:**
-```bash
-mcp__project_memory__memory str_replace /memories/short-term.txt
-```
+**MUST update project memory**
 
-**Update guidelines:**
+###
+
+**Update guidelines for short-term memory**
 - **Replace entire content** - don't append or accumulate
 - **Keep it small and high signal** - no backlogging!
 - **Focus on**: Current state, this session's accomplishments, immediate next steps
@@ -161,5 +153,4 @@ mcp__project_memory__memory str_replace /memories/short-term.txt
 4. Clear next steps for following session
 5. Any critical blockers or concerns
 
-**Maximum length**: Aim for ~50-80 lines. If longer, you're backlogging.
 
