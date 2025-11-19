@@ -1,0 +1,124 @@
+# LLM Introspection Experiment - Statistical Validity Review
+# Session Handoff Information
+# Last Updated: 2025-01-19
+
+## Current State
+
+**Status**: Analysis plan created, ready for implementation
+**Active Plan**: statistical-validity-review (38 tasks, 0% complete)
+**Session**: 8979faf9-8d60-4a1d-92f5-956ae413def4 (planning phase)
+
+## What Was Accomplished
+
+1. ✅ Familiarized with the LLM introspection experiment
+   - Two-phase protocol: generate random 50-char string → recall after thinking removed
+   - Three conditions: Control, Experimental Phase 1, Experimental Phase 2
+   - 900 total trials (300 per condition)
+   - Reported statistical significance: p = 0.0045 (Phase 1), p < 0.000001 (Phase 2)
+
+2. ✅ Reviewed critical statistical concern
+   - Non-uniform letter distributions could invalidate baseline assumptions
+   - If distributions differ between conditions → fatal validity flaw
+   - If same generation process used in both phases → spurious matches without memory
+
+3. ✅ Created comprehensive analysis plan (statistical-validity-review)
+   - 8 major investigation areas, 38 total tasks
+   - Prioritizes critical validity checks first
+   - Systematic approach to detect methodological flaws
+
+4. ✅ Updated CLAUDE.md with mandatory readings section
+   - Clear guidance for next session on what to read first
+   - Estimated 10 minutes of reading before implementation
+
+## What Comes Next
+
+**Next session should execute the analysis plan:**
+
+### Priority 1: Core Validity Checks (URGENT)
+1. Data Loading & Preparation
+   - Load summary.tsv (31.7MB, 900 trials)
+   - Validate structure and integrity
+
+2. Letter Frequency Distribution Analysis
+   - Calculate per-condition letter frequencies
+   - Test for uniformity (chi-square goodness-of-fit)
+   - **CRITICAL:** Compare distributions BETWEEN conditions
+   - If distributions differ → validity threat confirmed
+
+3. Alignment Score Analysis
+   - Calculate actual character match rates per trial
+   - Compare distributions between conditions
+   - Determine if experimental conditions show REAL improvement
+
+4. Cross-Phase Contamination Analysis
+   - Compare secret vs guessed string distributions
+   - Test if identical biases inflate matches artificially
+   - **CRITICAL FLAW CHECK:** Same generation process in both phases?
+
+### Priority 2: Validation & Context
+5. Baseline Match Rate Validation
+6. Permutation Test Validation
+7. String Randomness & Pattern Analysis
+
+### Priority 3: Final Assessment
+8. Synthesize findings and write comprehensive report
+
+## Key Files Modified
+
+- `CLAUDE.md` - Added "Mandatory Readings at Session Start" section
+- `.plans/plan-5e2a6ed1-0dc1-409d-9ea7-ba3787ccc308.json` - Created analysis plan
+- `.plans/plan-5e2a6ed1-0dc1-409d-9ea7-ba3787ccc308.txt` - Plan visualization
+
+## Critical Reminders for Next Session
+
+⚠️ **DO NOT MODIFY**: inference.py, inference_debug.py, prompt files (exact experimental setup)
+⚠️ **API NOT AVAILABLE**: All analysis must use existing summary.tsv data
+⚠️ **CONFIDENCE SCORES NOT PRIMARY FOCUS**: Main goal is validity of statistical results
+⚠️ **READ MANDATORY READINGS FIRST**: See CLAUDE.md section before starting work
+
+## Three Make-or-Break Tests
+
+If these pass, study is likely valid. If they fail, significance is artifactual:
+
+1. ⭐ Between-condition distribution comparison - Same letter biases across conditions?
+2. ⭐ Alignment score comparison - Experimental conditions ACTUALLY better at matches?
+3. ⭐ Cross-phase contamination - Identical generation processes creating spurious matches?
+
+## Implementation Notes
+
+**Tools available:**
+- pandas for data analysis
+- scipy.stats for statistical tests
+- matplotlib/seaborn for visualizations
+- numpy for numerical operations
+
+**Data location:**
+- Primary: `/home/jan/src/CoT_data/summary.tsv` (31.7MB)
+- Results: `/home/jan/src/CoT_data/results/per_run_leak_scores_*.tsv`
+
+**Expected workflow:**
+Load data → Letter frequency analysis → Alignment scores → Cross-phase check → 
+Baseline validation → Permutation validation → Pattern analysis → Final report
+
+## Success Criteria
+
+Session is successful when we can definitively answer:
+1. Are the reported statistical results valid or artifactual?
+2. If flaws exist, how severe are they (fatal vs correctable)?
+3. Do experimental conditions show genuine memory improvement?
+
+---
+
+## Quick Start for Next Claude
+
+```bash
+# 1. Read mandatory files (see CLAUDE.md)
+# 2. Review the plan
+mcp__PlanAndTrack__ViewPlan statistical-validity-review
+
+# 3. Start with data loading
+# 4. Execute priority 1 tasks in order
+# 5. Update plan progress regularly
+```
+
+The foundation is laid. Now execute systematically and rigorously. 🔬

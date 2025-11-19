@@ -1,5 +1,6 @@
 # Claude Code session files
 .claude/
+.mcp.json
 
 # Experiment output directories
 sonnet_cot_experiment/

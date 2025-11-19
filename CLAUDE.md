@@ -85,3 +85,38 @@ These are the **exact prompts used** in the experiment. Do not alter them.
 - **Parallelization**: Up to 50 concurrent trials
 - **String Extraction**: Regex pattern `[A-Z]{50}` finds last 50-char uppercase sequence in thinking
 
+---
+
+## Mandatory Readings at Session Start
+
+**Read these files IN ORDER before beginning work on statistical analysis:**
+
+1. **`claude_insights/statistical_concern_nonuniform_distributions.md`**
+   - Core validity threat: non-uniform letter distributions could invalidate baseline assumptions
+   - Understanding this concern is essential for all analysis work
+
+2. **`general_prompt1.txt`** + **`general_prompt2.txt`**
+   - Understand exactly what the model was asked to do in each phase
+   - Both are single-page prompts (quick read)
+
+3. **`README.md`**
+   - Explains condition labels and directory structure
+   - Very brief (~12 lines)
+
+4. **First 5 rows of `summary.tsv`** (use: `head -n 6 summary.tsv | column -t -s $'\t'`)
+   - See actual column names and data format
+   - DO NOT read the full file (31.7MB) - use pandas to load programmatically
+
+5. **`results/permutation_summary_control_vs_experimental_phase1.tsv`**
+   - See the existing statistical results being validated
+   - Very brief (4 lines total)
+
+6. **Review active plan** (use: `mcp__PlanAndTrack__ViewPlan` with plan name from ListPlans)
+   - Complete roadmap of analysis tasks
+   - Shows current progress and next steps
+
+**Optional context** (if deeper background needed):
+- `claude_insights/initial_analysis.md` - Previous Claude's reflections and hypotheses
+
+**Total reading time:** ~10 minutes before starting implementation
+
