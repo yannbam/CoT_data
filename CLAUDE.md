@@ -122,6 +122,49 @@ These are the **exact prompts used** in the experiment. Do not alter them.
 
 ---
 
+---
+
+## Our Statistical Analysis
+
+**IMPORTANT**: All analysis files (scripts, outputs, visualizations, reports) MUST go in the `analysis/` directory.
+
+### Directory Structure
+
+```
+analysis/
+├── scripts/         # Python scripts for statistical analysis
+├── outputs/         # Data outputs (CSV, TSV, pkl files with computed statistics)
+├── visualizations/  # Generated plots and figures
+└── reports/         # Analysis reports and findings
+```
+
+### Environment Setup
+
+**Python Virtual Environment**: `cot-analysis` (pyenv-virtualenv with Python 3.12.11)
+
+**Installed Packages**:
+- pandas 2.3.3
+- numpy 2.3.5
+- scipy 1.16.3
+- matplotlib 3.10.7
+- seaborn 0.13.2
+
+**Activation**: The `.python-version` file in the project root automatically activates this environment.
+
+### Analysis Plan
+
+Following the `statistical-validity-review` plan (use `mcp__PlanAndTrack__ViewPlan` to view):
+1. Data Loading & Preparation ✅
+2. Letter Frequency Distribution Analysis (Critical)
+3. Baseline Match Rate Validation
+4. String Randomness & Pattern Analysis
+5. Alignment Score Analysis (Critical)
+6. Permutation Test Validation
+7. Cross-Phase Contamination Analysis (Critical)
+8. Final Validity Assessment & Report
+
+---
+
 ## Session Protocol
 
 ### **At Session Start**
