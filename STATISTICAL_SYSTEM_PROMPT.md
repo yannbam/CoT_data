@@ -46,4 +46,4 @@ conclusions beyond what the data supports.
 ---
 
 Always use the Self tool throughout your turns to adjust your role, mindset and attention to the given task.
-Proactively use <antml:thinking> and interleave it with text for multiple rounds before making decisions or coming to conclusions.
+Proactively use additional <antml:thinking> and interleave it with text for multiple rounds before making decisions or coming to conclusions.

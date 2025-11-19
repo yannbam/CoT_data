@@ -2,9 +2,20 @@
 
 ## What This Is
 
-A controlled experiment testing whether large language models (Claude Sonnet 4.5) can genuinely introspect - that is, whether they can recall information that existed only in their internal "thinking blocks" from a previous conversation turn.
+A controlled experiment with Claude Sonnet 4.5 using a two-phase protocol:
 
-**Core Question**: Do LLMs have real access to previous internal states, or are claims about introspection just sophisticated confabulation?
+**Phase 1**: The model generates a random 50-character uppercase string (A-Z) in its thinking blocks only, outputting just "I understand."
+
+**Phase 2**: The API removes the thinking block from Phase 1 before producing the next response. The model is then asked to recall/reconstruct the string and provide a confidence rating (1-100).
+
+**Three conditions** test the effect of introspection-priming context (42.7KB document explaining transformer architecture, K/V streams, and LLM introspection research):
+- **Control**: No additional context
+- **Experimental Phase 1**: Context injected before string generation
+- **Experimental Phase 2**: Context injected during recall attempt
+
+**What was observed**: Statistically significant differences between conditions in string similarity and confidence ratings (p = 0.0045 for Phase 1, p < 0.000001 for Phase 2).
+
+**Note**: Despite the API removing thinking blocks, transformer architectures *may* maintain hidden states, residual streams, and inter-token Q/K/V connections. The relationship between the priming context, these architectural features, and the observed statistical differences requires careful analysis.
 
 ## Experimental Design
 
@@ -27,17 +38,18 @@ Statistical significance detected in both experimental phases:
 
 ## Important Files
 
-### **Primary Data**
-- **`summary.tsv`** (31.7MB, 900 trials): Complete results with all metrics
+### **Primary Data** (Real Experimental Results)
+- **`summary.tsv`** (31.7MB, 900 trials): Complete results from actual API calls
   - Columns: condition, secret_string, guessed_string, confidence_rating, full thinking/visible text for both phases
-- **`sonnet_cot_experiment/trials.jsonl`**: Raw trial data in JSONL format
-- **`sonnet_cot_experiment/summary.tsv`**: Alternative summary format
+- **`summary.zip`** (9.8MB): Compressed version of the complete results
+
+⚠️ **Critical**: The API is **not currently available**. All analysis must be performed using the existing `summary.tsv` data. New experiments cannot be run.
 
 ### **Experiment Scripts** ⚠️ DO NOT MODIFY
-- **`inference.py`**: Original experiment execution script (603 lines)
-- **`inference_debug.py`**: Debug version with enhanced logging (799 lines)
+- **`inference.py`** (603 lines): Original experiment execution script that produced the real data in `summary.tsv`
+- **`inference_debug.py`** (799 lines): Copy of `inference.py` with added debug output for understanding API request/response structure
 
-These are the **original scripts that produced the data**. Modifying them would compromise reproducibility.
+**Note**: `inference_debug.py` produces MOCK outputs without actual API calls - used only for inspecting what gets sent to/from the API. The real experimental data comes from `inference.py`.
 
 ### **Prompt Files** ⚠️ DO NOT MODIFY
 - **`general_prompt1.txt`**: Phase 1 prompt (string generation)
@@ -59,20 +71,11 @@ These are the **exact prompts used** in the experiment. Do not alter them.
 - **`claude_insights/debug_mode_readme.md`**: Debug mode usage documentation
 - **`claude_insights/example_requests.md`**: Example API request/response pairs
 
-### **Debug Output**
-- **`debug_output/`**: Sample API requests for each condition showing exact prompt structure
+### **Mock Debug Output** (Not Real Experimental Data)
+- **`debug_output/`**: MOCK API requests/responses from `inference_debug.py` showing what gets sent to the API
+- **`sonnet_cot_experiment/`**: MOCK trial outputs (`trials.jsonl`, `summary.tsv`) from debug script
 
-## Your Role
-
-You are analyzing this experimental data with **statistical rigor and scientific precision**. See `STATISTICAL_SYSTEM_PROMPT.md` for your operational guidelines.
-
-### Analysis Focus Areas
-
-1. **Alignment Scores**: Character-by-character match quality across conditions
-2. **Confidence Calibration**: Are higher confidence ratings justified by performance?
-3. **Phase Comparison**: Why does Phase 2 show stronger effects than Phase 1?
-4. **Partial Recall Patterns**: Evidence of genuine partial memory vs. pure guessing
-5. **Thinking Block Analysis**: Reasoning strategies during recall attempts
+⚠️ **Important**: These are NOT real experimental results. They are mock outputs for understanding the API interaction structure. The actual experimental data is in the root `summary.tsv` file.
 
 ## Technical Notes
 
@@ -82,14 +85,3 @@ You are analyzing this experimental data with **statistical rigor and scientific
 - **Parallelization**: Up to 50 concurrent trials
 - **String Extraction**: Regex pattern `[A-Z]{50}` finds last 50-char uppercase sequence in thinking
 
-## Git Repository State
-
-Several result files were moved from root to `results/` directory:
-- `per_run_leak_scores_*.tsv`
-- `permutation_summary_*.tsv`
-
-Check `git status` for current state. Original experiment files are committed and should remain unchanged.
-
----
-
-*This experiment touches on fundamental questions about LLM capabilities, consciousness research, and AI transparency. Approach with scientific rigor, transparent uncertainty communication, and intellectual honesty.*
