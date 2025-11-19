@@ -120,3 +120,46 @@ These are the **exact prompts used** in the experiment. Do not alter them.
 
 **Total reading time:** ~10 minutes before starting implementation
 
+---
+
+## Session Protocol
+
+### **At Session Start**
+
+**MUST read project memory FIRST:**
+```bash
+mcp__project_memory__memory view /memories/short-term.txt
+```
+
+This contains:
+- Current state and progress
+- Previous session accomplishments
+- Immediate next steps
+- Critical decisions and findings
+
+### **During Session**
+
+Work systematically on planned tasks. Update PlanAndTrack progress regularly.
+
+### **At Session End**
+
+**MUST update project memory:**
+```bash
+mcp__project_memory__memory str_replace /memories/short-term.txt
+```
+
+**Update guidelines:**
+- **Replace entire content** - don't append or accumulate
+- **Keep it small and high signal** - no backlogging!
+- **Focus on**: Current state, this session's accomplishments, immediate next steps
+- **Omit**: Detailed history, information already in CLAUDE.md, verbose explanations
+
+**Essential elements:**
+1. Current state (plan status, completion %, commit hash)
+2. This session's accomplishments (specific and concise)
+3. Key findings or decisions made
+4. Clear next steps for following session
+5. Any critical blockers or concerns
+
+**Maximum length**: Aim for ~50-80 lines. If longer, you're backlogging.
+
