@@ -103,7 +103,7 @@ These are the **exact prompts used** in the experiment. Do not alter them.
    - Explains condition labels and directory structure
    - Very brief (~12 lines)
 
-4. **First 5 rows of `summary.tsv`** (use: `head -n 6 summary.tsv | column -t -s $'\t'`)
+4. **First 2 rows of `summary.tsv`** (use: `head -n 2 summary.tsv`)
    - See actual column names and data format
    - DO NOT read the full file (31.7MB) - use pandas to load programmatically
 

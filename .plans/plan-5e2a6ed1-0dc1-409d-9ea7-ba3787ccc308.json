@@ -6,44 +6,44 @@
     {
       "name": "Data Loading & Preparation",
       "details": "Load summary.tsv (31.7MB, 900 trials) and extract structured data for analysis. Parse condition labels, secret strings, guessed strings, and confidence ratings. Validate data integrity and structure.",
-      "status": "pending",
+      "status": "completed",
       "priority": "urgent",
       "sub_tasks": [
         {
           "name": "Load summary.tsv with proper parsing",
           "details": "Use pandas to load the TSV file. Handle large file size efficiently. Validate column structure matches expected format (condition, secret_string, guessed_string, confidence_rating, thinking/visible text columns).",
-          "status": "pending",
+          "status": "completed",
           "priority": "urgent",
           "sub_tasks": [],
           "uuid": "326e947a-543f-42f3-890b-506c373a18e6",
           "created_at": "2025-11-19T15:01:10.345Z",
-          "updated_at": "2025-11-19T15:01:10.345Z"
+          "updated_at": "2025-11-19T15:34:45.576Z"
         },
         {
           "name": "Verify trial counts per condition",
           "details": "Confirm exactly 300 trials each for Control, Experimental_Phase1, Experimental_Phase2 (900 total). Flag any missing or duplicate trials.",
-          "status": "pending",
+          "status": "completed",
           "priority": "high",
           "sub_tasks": [],
           "uuid": "372467da-9e65-4b9d-8712-55fddd9bf6b0",
           "created_at": "2025-11-19T15:01:10.345Z",
-          "updated_at": "2025-11-19T15:01:10.345Z"
+          "updated_at": "2025-11-19T15:34:45.576Z"
         },
         {
           "name": "Extract and validate string fields",
           "details": "Confirm all secret_string and guessed_string fields are exactly 50 characters of uppercase A-Z. Flag any malformed entries that don't match [A-Z]{50} pattern.",
-          "status": "pending",
+          "status": "completed",
           "priority": "high",
           "sub_tasks": [],
           "uuid": "367fa000-bb96-4692-9db4-5811853f6af5",
           "created_at": "2025-11-19T15:01:10.345Z",
-          "updated_at": "2025-11-19T15:01:10.345Z"
+          "updated_at": "2025-11-19T15:34:45.576Z"
         }
       ],
       "uuid": "d5b8bc53-39bd-4d47-856f-73dee4e02ea2",
       "created_at": "2025-11-19T15:01:10.345Z",
-      "updated_at": "2025-11-19T15:01:10.345Z",
-      "completion_percentage": 0
+      "updated_at": "2025-11-19T18:14:27.768Z",
+      "completion_percentage": 100
     },
     {
       "name": "Letter Frequency Distribution Analysis",
@@ -401,5 +401,5 @@
     }
   ],
   "created_at": "2025-11-19T15:01:10.346Z",
-  "updated_at": "2025-11-19T15:01:18.889Z"
+  "updated_at": "2025-11-19T18:14:27.770Z"
 }

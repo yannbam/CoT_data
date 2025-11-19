@@ -1,0 +1,24 @@
+{
+  "total_trials": 900,
+  "trials_by_condition": {
+    "control": 300,
+    "experimental_phase1": 300,
+    "experimental_phase2": 300
+  },
+  "valid_alignments_total": 598,
+  "valid_alignments_by_condition": {
+    "control": 222,
+    "experimental_phase1": 160,
+    "experimental_phase2": 216
+  },
+  "mean_alignment_score_by_condition": {
+    "control": 0.09081081081081081,
+    "experimental_phase1": 0.11187500000000002,
+    "experimental_phase2": 0.10444444444444444
+  },
+  "mean_matches_by_condition": {
+    "control": 4.54054054054054,
+    "experimental_phase1": 5.59375,
+    "experimental_phase2": 5.222222222222222
+  }
+}

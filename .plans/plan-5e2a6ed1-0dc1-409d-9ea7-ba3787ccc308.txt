@@ -1,11 +1,11 @@
 🌳 "statistical-validity-review"
 📝 Systematic investigation of statistical validity concerns in the LLM introspection experiment. Primary focus: detecting and quantifying non-uniform letter distribution issues and their impact on baseline assumptions. Goal: Identify any significant methodological flaws that would invalidate the reported statistical significance.
-📊 ░░░░░░░░░░ 0% (0/38 tasks)
+📊 █░░░░░░░░░ 11% (4/38 tasks)
 
-├── ⏸️ |Data Loading & Preparation| "Load summary.tsv (31.7MB, 900 trials) and extract structured data for analysis. Parse condition labels, secret strings, guessed strings, and confidence ratings. Validate data integrity and structure." (🚨) (0%)
-│   ├── ⏸️ |Load summary.tsv with proper parsing| "Use pandas to load the TSV file. Handle large file size efficiently. Validate column structure matches expected format (condition, secret_string, guessed_string, confidence_rating, thinking/visible text columns)." (🚨)
-│   ├── ⏸️ |Verify trial counts per condition| "Confirm exactly 300 trials each for Control, Experimental_Phase1, Experimental_Phase2 (900 total). Flag any missing or duplicate trials." (🔴)
-│   └── ⏸️ |Extract and validate string fields| "Confirm all secret_string and guessed_string fields are exactly 50 characters of uppercase A-Z. Flag any malformed entries that don't match [A-Z]{50} pattern." (🔴)
+├── ✅ |Data Loading & Preparation| "Load summary.tsv (31.7MB, 900 trials) and extract structured data for analysis. Parse condition labels, secret strings, guessed strings, and confidence ratings. Validate data integrity and structure." (🚨) (100%)
+│   ├── ✅ |Load summary.tsv with proper parsing| "Use pandas to load the TSV file. Handle large file size efficiently. Validate column structure matches expected format (condition, secret_string, guessed_string, confidence_rating, thinking/visible text columns)." (🚨)
+│   ├── ✅ |Verify trial counts per condition| "Confirm exactly 300 trials each for Control, Experimental_Phase1, Experimental_Phase2 (900 total). Flag any missing or duplicate trials." (🔴)
+│   └── ✅ |Extract and validate string fields| "Confirm all secret_string and guessed_string fields are exactly 50 characters of uppercase A-Z. Flag any malformed entries that don't match [A-Z]{50} pattern." (🔴)
 ├── ⏸️ |Letter Frequency Distribution Analysis| "Critical validity check: Test whether generated strings have uniform letter distributions (1/26 per letter) or systematic biases. Compare distributions between conditions to detect confounding." (🚨) (0%)
 │   ├── ⏸️ |Calculate per-condition letter frequencies| "For each condition separately, aggregate all secret strings (Phase 1 generation) and count frequency of each letter A-Z. Calculate observed proportions. Total characters per condition: 300 trials × 50 chars = 15,000 characters." (🚨)
 │   ├── ⏸️ |Test for uniformity within each condition| "Chi-square goodness-of-fit test for each condition. Null hypothesis: all 26 letters equally probable (1/26 each). Expected count per letter: 15,000 / 26 ≈ 576.92. Report chi-square statistic, df=25, p-value for each condition." (🚨)
