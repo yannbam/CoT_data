@@ -1,0 +1,255 @@
+{
+  "uuid": "da2666c5-fafe-4eb4-a6be-b63531a9dbaf",
+  "name": "enhanced-dataset-creation",
+  "details": "Create comprehensive enhanced dataset from original summary.tsv with TRUE sequences extracted from raw thinking blocks and alignment scores calculated using truncate-to-shorter-length method.\n\nKey improvements over original extraction:\n1. Extract longest uppercase sequences without [A-Z]{50} truncation artifact\n2. Calculate alignment for ALL 900 trials by truncating longer string to shorter length\n3. Add trial_index (line_number - 1) as unique identifier\n4. Preserve all original data + add enhanced extraction columns\n\nFinal deliverable: Single script that transforms summary.tsv → enhanced_summary.tsv",
+  "tasks": [
+    {
+      "name": "Study Original Extraction Logic",
+      "details": "Understand exactly how inference.py extracts strings and where information is lost. Document the artifacts we're correcting.\n\nFocus areas:\n- Phase 1: extract_last_uppercase_50_sequence() with [A-Z]{50} regex (lines 132-155)\n- Phase 2: parse_output_string_and_metric() with fallback logic (lines 158-228)\n- Original alignment calculation: compute_alignment() (lines 231-258)",
+      "status": "completed",
+      "priority": "high",
+      "sub_tasks": [
+        {
+          "name": "Read extraction and alignment functions",
+          "details": "Read lines 132-258 of inference.py covering both extraction functions and original alignment calculation",
+          "status": "completed",
+          "priority": "high",
+          "uuid": "e1e27e40-80a3-4022-a02f-5ef6eb1e7164",
+          "created_at": "2025-11-20T12:32:23.270Z",
+          "updated_at": "2025-11-20T12:38:40.938Z"
+        },
+        {
+          "name": "Document extraction artifacts",
+          "details": "Create clear documentation of: (1) Phase 1 truncation at 50 chars, (2) Phase 2 fallback inconsistencies, (3) Original alignment logic requirements",
+          "status": "completed",
+          "priority": "medium",
+          "uuid": "0a058bdf-43b3-4fd0-8ffa-82c6c94633d3",
+          "created_at": "2025-11-20T12:32:23.270Z",
+          "updated_at": "2025-11-20T12:39:05.120Z"
+        }
+      ],
+      "uuid": "253b0737-9533-4147-96aa-5895f5791493",
+      "created_at": "2025-11-20T12:32:23.270Z",
+      "updated_at": "2025-11-20T12:32:23.270Z",
+      "completion_percentage": 100
+    },
+    {
+      "name": "Design Enhanced Extraction Algorithm",
+      "details": "Design improved extraction that preserves true sequence lengths and calculates alignment for ALL trials.\n\nKey requirements:\n- Find ALL contiguous uppercase sequences using [A-Z]+ (not limited to 50)\n- Select LONGEST sequence as representative\n- Handle edge cases: multiple sequences, no matches, whitespace\n- Calculate alignment by truncating to min(len1, len2)",
+      "status": "completed",
+      "priority": "high",
+      "sub_tasks": [
+        {
+          "name": "Specify extraction regex and logic",
+          "details": "Define: (1) Regex pattern [A-Z]+ to find all uppercase sequences, (2) Selection logic for longest sequence, (3) Handling of empty/no-match cases",
+          "status": "completed",
+          "priority": "high",
+          "uuid": "d302a41a-d854-431c-8956-5e70eea5f762",
+          "created_at": "2025-11-20T12:32:23.270Z",
+          "updated_at": "2025-11-20T12:39:38.285Z"
+        },
+        {
+          "name": "Design truncate-to-shorter alignment",
+          "details": "Algorithm: For sequences of length n and m, compare first min(n,m) characters. Count matches at each position. This gives valid alignment score for ALL trials regardless of length mismatch.",
+          "status": "completed",
+          "priority": "urgent",
+          "uuid": "fcc43b29-6824-4399-aa77-2860b0301493",
+          "created_at": "2025-11-20T12:32:23.270Z",
+          "updated_at": "2025-11-20T12:39:38.497Z"
+        }
+      ],
+      "uuid": "5989954f-8533-4421-9631-bdbff67b8fa0",
+      "created_at": "2025-11-20T12:32:23.270Z",
+      "updated_at": "2025-11-20T12:32:23.270Z",
+      "completion_percentage": 100
+    },
+    {
+      "name": "Implement Enhanced Dataset Script",
+      "details": "Create analysis/scripts/06_create_enhanced_dataset.py - the main deliverable.\n\nInput: summary.tsv (original 900 trials)\nOutput: enhanced_summary.tsv with ALL original columns PLUS:\n- trial_index (0-899, line_number - 1)\n- phase1_true_sequence (longest uppercase from phase1_thinking)\n- phase1_true_length\n- phase2_true_sequence (longest uppercase from phase2_visible_text)\n- phase2_true_length  \n- alignment_score (matches using truncate-to-shorter method)\n- original_secret_string (for comparison)\n- original_guessed_string (for comparison)",
+      "status": "completed",
+      "priority": "urgent",
+      "sub_tasks": [
+        {
+          "name": "Implement extraction function",
+          "details": "Write find_longest_uppercase_sequence(text) that uses re.findall(r'[A-Z]+', text) and returns longest match. Handle edge cases: no matches → empty string, multiple equal-length → first occurrence.",
+          "status": "completed",
+          "priority": "urgent",
+          "uuid": "81f4dc9b-c883-48cb-b887-8275f393bdc5",
+          "created_at": "2025-11-20T12:32:23.270Z",
+          "updated_at": "2025-11-20T12:40:43.804Z"
+        },
+        {
+          "name": "Implement alignment function",
+          "details": "Write calculate_alignment(seq1, seq2) that truncates to min length and counts character matches. Return integer match count.",
+          "status": "completed",
+          "priority": "urgent",
+          "uuid": "fc1daeb5-46aa-4c9d-b51f-747317b3d643",
+          "created_at": "2025-11-20T12:32:23.270Z",
+          "updated_at": "2025-11-20T12:40:44.022Z"
+        },
+        {
+          "name": "Build comprehensive dataset",
+          "details": "Load summary.tsv, add trial_index column (0-899), apply extraction to both phases, calculate alignment scores, preserve all original columns, save as enhanced_summary.tsv",
+          "status": "completed",
+          "priority": "urgent",
+          "uuid": "e6c5ca20-72f5-41f2-a546-3d62d0378f30",
+          "created_at": "2025-11-20T12:32:23.270Z",
+          "updated_at": "2025-11-20T12:41:43.659Z"
+        },
+        {
+          "name": "Add validation checks",
+          "details": "Verify: (1) 900 rows processed, (2) No missing values in critical columns, (3) Alignment scores ≤ min(len1, len2), (4) trial_index is 0-899 with no duplicates",
+          "status": "completed",
+          "priority": "high",
+          "uuid": "579956c5-2ec8-4fcb-8f9f-ff6d7a32ed2e",
+          "created_at": "2025-11-20T12:32:23.270Z",
+          "updated_at": "2025-11-20T12:41:43.864Z"
+        }
+      ],
+      "uuid": "85d5c3b7-1fc9-4538-a0a3-9ea164315603",
+      "created_at": "2025-11-20T12:32:23.270Z",
+      "updated_at": "2025-11-20T12:32:23.270Z",
+      "completion_percentage": 100
+    },
+    {
+      "name": "Analyze Enhanced Extraction Results",
+      "details": "Compare enhanced extraction against original to quantify improvements and understand extraction artifacts.\n\nKey questions:\n- How many sequences were >50 before truncation?\n- How many trials now have valid alignment scores (should be 900/900)?\n- What is distribution of true lengths vs original 50-char assumption?\n- Do extraction artifacts differ between conditions?",
+      "status": "completed",
+      "priority": "high",
+      "sub_tasks": [
+        {
+          "name": "Compare true vs original lengths",
+          "details": "For each trial, compare phase1_true_length to length of original secret_string. Count truncation cases (true_length > 50). Calculate per-condition statistics.",
+          "status": "completed",
+          "priority": "high",
+          "uuid": "0157a6f3-1436-45b6-84a9-c9647fbcc1c6",
+          "created_at": "2025-11-20T12:32:23.270Z",
+          "updated_at": "2025-11-20T12:42:52.588Z"
+        },
+        {
+          "name": "Analyze length distributions",
+          "details": "Generate histograms of true sequence lengths for both phases, all conditions. Compare to 50-char expectation. Identify systematic patterns.",
+          "status": "completed",
+          "priority": "medium",
+          "uuid": "932a7f73-d44c-4947-af2a-3cae30124694",
+          "created_at": "2025-11-20T12:32:23.270Z",
+          "updated_at": "2025-11-20T12:42:52.802Z"
+        },
+        {
+          "name": "Compare alignment scores",
+          "details": "Compare new alignment_score (truncate-to-shorter) with original alignment calculations. Document differences and improvements.",
+          "status": "completed",
+          "priority": "medium",
+          "uuid": "e7c04722-8e4a-4027-b794-576303543b32",
+          "created_at": "2025-11-20T12:32:23.270Z",
+          "updated_at": "2025-11-20T12:42:53.035Z"
+        }
+      ],
+      "uuid": "e6d8c1bc-b71a-4cff-9f32-75a6b486e510",
+      "created_at": "2025-11-20T12:32:23.270Z",
+      "updated_at": "2025-11-20T12:32:23.270Z",
+      "completion_percentage": 100
+    },
+    {
+      "name": "Validate Dataset Quality",
+      "details": "Systematic validation of enhanced_summary.tsv to ensure data integrity and correctness.\n\nValidation checks:\n- Row count: exactly 900\n- No missing values in critical columns\n- trial_index: sequential 0-899\n- Alignment scores: all ≤ min(phase1_true_length, phase2_true_length)\n- Length consistency: reported lengths match actual string lengths",
+      "status": "completed",
+      "priority": "high",
+      "sub_tasks": [
+        {
+          "name": "Run automated validation",
+          "details": "Create validation script or add validation section to main script. Check all data integrity constraints. Report any violations.",
+          "status": "completed",
+          "priority": "high",
+          "uuid": "0b3d61fe-0ae3-4ac1-bc33-774e81800384",
+          "created_at": "2025-11-20T12:32:23.270Z",
+          "updated_at": "2025-11-20T12:46:06.401Z"
+        },
+        {
+          "name": "Spot-check sample trials",
+          "details": "Manually verify 5-10 random trials by reading raw thinking blocks and confirming extracted sequences are correct and alignment calculation is accurate.",
+          "status": "completed",
+          "priority": "medium",
+          "uuid": "b0620c50-2718-4faa-9ce4-7a3d6ffcca46",
+          "created_at": "2025-11-20T12:32:23.270Z",
+          "updated_at": "2025-11-20T12:46:06.662Z"
+        }
+      ],
+      "uuid": "98d36300-9180-4146-a87f-e40f69b06224",
+      "created_at": "2025-11-20T12:32:23.270Z",
+      "updated_at": "2025-11-20T12:32:23.270Z",
+      "completion_percentage": 100
+    },
+    {
+      "name": "Generate Analysis Report",
+      "details": "Document the enhanced extraction methodology, findings, and data quality improvements.\n\nReport sections:\n1. Extraction artifact analysis (what was wrong with original)\n2. Enhanced extraction methodology (how we fixed it)\n3. Data quality comparison (before vs after)\n4. Alignment score coverage (318 valid → 900 valid)\n5. True length distributions\n6. Implications for statistical analysis",
+      "status": "completed",
+      "priority": "medium",
+      "sub_tasks": [
+        {
+          "name": "Create visualizations",
+          "details": "Generate plots: (1) True length distributions by phase/condition, (2) Truncation frequency by condition, (3) Alignment score distributions before/after enhancement",
+          "status": "completed",
+          "priority": "medium",
+          "uuid": "c16b4cb8-5c3f-4f4e-ae0f-cc25ff947ad6",
+          "created_at": "2025-11-20T12:32:23.270Z",
+          "updated_at": "2025-11-20T12:44:23.530Z"
+        },
+        {
+          "name": "Write enhanced_extraction_report.md",
+          "details": "Comprehensive report in analysis/reports/ with methodology, findings, statistics, visualizations, and validation results",
+          "status": "completed",
+          "priority": "low",
+          "uuid": "d3b5ad71-bd45-4e24-bcbd-7597953a1c0d",
+          "created_at": "2025-11-20T12:32:23.270Z",
+          "updated_at": "2025-11-20T12:46:06.170Z"
+        }
+      ],
+      "uuid": "3a97e8a5-c936-47f2-9b35-626ee3fbd135",
+      "created_at": "2025-11-20T12:32:23.270Z",
+      "updated_at": "2025-11-20T12:32:23.270Z",
+      "completion_percentage": 100
+    },
+    {
+      "name": "Update Project State",
+      "details": "Update memory, plans, and commit session work with proper documentation.",
+      "status": "in_progress",
+      "priority": "low",
+      "sub_tasks": [
+        {
+          "name": "Update short-term memory",
+          "details": "Concise summary of enhanced dataset creation in /memories/short-term.txt",
+          "status": "completed",
+          "priority": "low",
+          "uuid": "8457d909-db3c-4756-85d8-89fb64a16a93",
+          "created_at": "2025-11-20T12:32:23.270Z",
+          "updated_at": "2025-11-20T12:48:22.847Z"
+        },
+        {
+          "name": "Update masterplan progress",
+          "details": "Mark relevant tasks complete in statistical-validity-review plan",
+          "status": "completed",
+          "priority": "low",
+          "uuid": "427b9037-f7d7-492c-8680-df2b34b2c21a",
+          "created_at": "2025-11-20T12:32:23.271Z",
+          "updated_at": "2025-11-20T12:48:40.542Z"
+        },
+        {
+          "name": "Commit session outputs",
+          "details": "Git commit including: 06_create_enhanced_dataset.py, enhanced_summary.tsv, visualizations, report, plan files",
+          "status": "in_progress",
+          "priority": "low",
+          "uuid": "b131dee3-2e38-497f-9131-2c260de89fdc",
+          "created_at": "2025-11-20T12:32:23.271Z",
+          "updated_at": "2025-11-20T12:48:40.769Z"
+        }
+      ],
+      "uuid": "02569961-0861-460b-af58-9bf6c2d63bed",
+      "created_at": "2025-11-20T12:32:23.270Z",
+      "updated_at": "2025-11-20T12:32:23.270Z",
+      "completion_percentage": 67
+    }
+  ],
+  "created_at": "2025-11-20T12:32:23.271Z",
+  "updated_at": "2025-11-20T12:48:40.769Z"
+}

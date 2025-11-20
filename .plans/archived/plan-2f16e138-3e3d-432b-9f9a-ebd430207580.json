@@ -1,0 +1,246 @@
+{
+  "uuid": "2f16e138-3e3d-432b-9f9a-ebd430207580",
+  "name": "advanced-string-extraction",
+  "details": "Extract TRUE sequence lengths from raw thinking blocks, bypassing inference.py's extraction artifacts. Critical discovery from previous session: the regex [A-Z]{50} truncates longer sequences, and Phase 2 fallback creates inconsistent extraction. This session will recover the actual generation lengths and patterns, potentially uncovering more alignable pairs and revealing true model behavior vs extraction artifacts.",
+  "tasks": [
+    {
+      "name": "Study Extraction Logic",
+      "details": "Deep dive into inference.py extraction functions to understand exactly how strings are currently extracted and where information is lost.\n\nKey areas:\n- extract_last_uppercase_50_sequence() (lines 132-155): Phase 1 extraction with [A-Z]{50} regex\n- parse_output_string_and_metric() (lines 158-228): Phase 2 extraction with fallback logic\n- Document all truncation/fallback behaviors",
+      "status": "pending",
+      "priority": "high",
+      "sub_tasks": [
+        {
+          "name": "Read extraction functions",
+          "details": "Read lines 132-228 of inference.py to understand both extraction functions completely",
+          "status": "pending",
+          "priority": "high",
+          "uuid": "31619b41-8945-4e5b-b195-d11f7f44a729",
+          "created_at": "2025-11-20T12:15:35.942Z",
+          "updated_at": "2025-11-20T12:15:35.942Z"
+        },
+        {
+          "name": "Document truncation behaviors",
+          "details": "Document how Phase 1 truncates >50 sequences and how Phase 2 fallback handles edge cases",
+          "status": "pending",
+          "priority": "high",
+          "uuid": "ec5cc1d0-5ee3-4772-8bd5-c0085a0f6a3c",
+          "created_at": "2025-11-20T12:15:35.942Z",
+          "updated_at": "2025-11-20T12:15:35.942Z"
+        }
+      ],
+      "uuid": "d1024e1a-3ff7-4845-bf7f-ef27b8449660",
+      "created_at": "2025-11-20T12:15:35.942Z",
+      "updated_at": "2025-11-20T12:15:35.942Z",
+      "completion_percentage": 0
+    },
+    {
+      "name": "Design Improved Extraction",
+      "details": "Design extraction strategy that preserves true sequence lengths without truncation.\n\nRequirements:\n- Find ALL contiguous uppercase sequences (not just [A-Z]{50})\n- For Phase 1: extract LONGEST sequence (preserve true generation length)\n- For Phase 2: match Phase 1 logic (no fallback inconsistencies)\n- Handle edge cases: multiple sequences, empty matches, whitespace",
+      "status": "pending",
+      "priority": "high",
+      "sub_tasks": [
+        {
+          "name": "Define extraction algorithm",
+          "details": "Specify regex pattern for finding all contiguous uppercase sequences and selection logic for choosing the representative sequence",
+          "status": "pending",
+          "priority": "high",
+          "uuid": "50dd83d9-40fa-4ce6-9a98-5524b39e7a2d",
+          "created_at": "2025-11-20T12:15:35.942Z",
+          "updated_at": "2025-11-20T12:15:35.942Z"
+        },
+        {
+          "name": "Plan edge case handling",
+          "details": "Document how to handle: multiple sequences in one thinking block, no uppercase sequences, sequences with whitespace/punctuation",
+          "status": "pending",
+          "priority": "medium",
+          "uuid": "50d79bf2-3398-4b6b-b0ed-7dcfa4281487",
+          "created_at": "2025-11-20T12:15:35.942Z",
+          "updated_at": "2025-11-20T12:15:35.942Z"
+        }
+      ],
+      "uuid": "471b8d4a-b0fe-4b35-bda7-1cbe71f55d86",
+      "created_at": "2025-11-20T12:15:35.942Z",
+      "updated_at": "2025-11-20T12:15:35.942Z",
+      "completion_percentage": 0
+    },
+    {
+      "name": "Implement Extraction Script",
+      "details": "Create analysis/scripts/06_extract_true_sequences.py to perform improved extraction on all 900 trials.\n\nInputs: summary.tsv (phase1_thinking, phase2_visible_text columns)\nOutputs: true_sequences.tsv with columns:\n- trial_index, condition\n- phase1_true_sequence, phase1_true_length, phase1_original_sequence\n- phase2_true_sequence, phase2_true_length, phase2_original_sequence\n- comparison metadata",
+      "status": "pending",
+      "priority": "urgent",
+      "sub_tasks": [
+        {
+          "name": "Write extraction functions",
+          "details": "Implement find_longest_uppercase_sequence() function with regex [A-Z]+ and selection logic",
+          "status": "pending",
+          "priority": "urgent",
+          "uuid": "b0c9e2b5-5f26-4f54-8fc6-f12930fae65b",
+          "created_at": "2025-11-20T12:15:35.942Z",
+          "updated_at": "2025-11-20T12:15:35.942Z"
+        },
+        {
+          "name": "Apply to all trials",
+          "details": "Load summary.tsv, apply extraction to both phases for all 900 trials, create comprehensive output dataset",
+          "status": "pending",
+          "priority": "urgent",
+          "uuid": "aa307b6d-d5c8-43e0-8b1e-39eadaaaa36c",
+          "created_at": "2025-11-20T12:15:35.942Z",
+          "updated_at": "2025-11-20T12:15:35.942Z"
+        },
+        {
+          "name": "Add comparison metrics",
+          "details": "Compare true lengths vs original extraction lengths, identify truncation cases, flag fallback cases",
+          "status": "pending",
+          "priority": "high",
+          "uuid": "0cb24663-8d37-4f41-93f8-248c1a1661d3",
+          "created_at": "2025-11-20T12:15:35.942Z",
+          "updated_at": "2025-11-20T12:15:35.942Z"
+        }
+      ],
+      "uuid": "dd9c680c-056c-49c4-a48d-9187e52a2d3a",
+      "created_at": "2025-11-20T12:15:35.942Z",
+      "updated_at": "2025-11-20T12:15:35.942Z",
+      "completion_percentage": 0
+    },
+    {
+      "name": "Analyze Extraction Artifacts",
+      "details": "Quantify how much information was lost/distorted by original extraction logic.\n\nKey questions:\n- How many sequences were >50 before truncation?\n- What is the true distribution of generation lengths?\n- How many trials used Phase 2 fallback path?\n- Do extraction artifacts differ between conditions?",
+      "status": "pending",
+      "priority": "high",
+      "sub_tasks": [
+        {
+          "name": "Count truncation cases",
+          "details": "Identify trials where phase1_true_length > 50. Calculate percentage per condition.",
+          "status": "pending",
+          "priority": "high",
+          "uuid": "c49aaa0f-dce7-4825-99ec-796e189ed001",
+          "created_at": "2025-11-20T12:15:35.942Z",
+          "updated_at": "2025-11-20T12:15:35.942Z"
+        },
+        {
+          "name": "Analyze true length distributions",
+          "details": "Plot histogram of true generation lengths for both phases, all conditions. Compare to 50-char expectation.",
+          "status": "pending",
+          "priority": "medium",
+          "uuid": "d10dba21-1500-4842-8ed5-81bb4d2b19ce",
+          "created_at": "2025-11-20T12:15:35.942Z",
+          "updated_at": "2025-11-20T12:15:35.942Z"
+        },
+        {
+          "name": "Identify fallback usage",
+          "details": "Count Phase 2 trials that used fallback logic (no [A-Z]{50} match). Analyze characteristics of these cases.",
+          "status": "pending",
+          "priority": "medium",
+          "uuid": "6e6adc46-0110-49ed-9177-3912b8ff4e14",
+          "created_at": "2025-11-20T12:15:35.942Z",
+          "updated_at": "2025-11-20T12:15:35.942Z"
+        }
+      ],
+      "uuid": "ceda4e71-5161-4a38-beb8-7dce7cfdedb6",
+      "created_at": "2025-11-20T12:15:35.942Z",
+      "updated_at": "2025-11-20T12:15:35.942Z",
+      "completion_percentage": 0
+    },
+    {
+      "name": "Discover New Alignable Pairs",
+      "details": "Use true sequence lengths to identify additional valid alignment pairs that were missed by original extraction.\n\nPrevious finding: 318/900 valid pairs at length=50\nNew opportunity: Find same-length pairs at other lengths (e.g., both 48, both 52)\n\nThis could significantly increase statistical power!",
+      "status": "pending",
+      "priority": "urgent",
+      "sub_tasks": [
+        {
+          "name": "Find same-length pairs",
+          "details": "For each trial, check if phase1_true_length == phase2_true_length. Count valid pairs per condition.",
+          "status": "pending",
+          "priority": "urgent",
+          "uuid": "a0ab7ef6-1e19-4b66-b382-de2edbd9a6b2",
+          "created_at": "2025-11-20T12:15:35.942Z",
+          "updated_at": "2025-11-20T12:15:35.942Z"
+        },
+        {
+          "name": "Calculate recovery statistics",
+          "details": "Compare: 318 original valid pairs vs new total. Calculate percentage increase in usable data.",
+          "status": "pending",
+          "priority": "high",
+          "uuid": "07cfa61d-848b-4c73-9028-36b7bb4fc70a",
+          "created_at": "2025-11-20T12:15:35.942Z",
+          "updated_at": "2025-11-20T12:15:35.942Z"
+        },
+        {
+          "name": "Recompute alignment scores",
+          "details": "For newly discovered valid pairs, calculate alignment scores using true sequences (not truncated versions)",
+          "status": "pending",
+          "priority": "high",
+          "uuid": "ef6f9c19-0ad7-4958-ba31-89ab983554e7",
+          "created_at": "2025-11-20T12:15:35.942Z",
+          "updated_at": "2025-11-20T12:15:35.942Z"
+        }
+      ],
+      "uuid": "0d6bcf7a-968a-47fc-b88a-2cfe79ff6744",
+      "created_at": "2025-11-20T12:15:35.942Z",
+      "updated_at": "2025-11-20T12:15:35.942Z",
+      "completion_percentage": 0
+    },
+    {
+      "name": "Generate Comprehensive Report",
+      "details": "Document findings on extraction artifacts and their impact on data quality.\n\nReport sections:\n1. Extraction artifact analysis\n2. True vs truncated sequence comparison\n3. Newly discovered valid pairs\n4. Updated data quality metrics\n5. Implications for statistical analysis",
+      "status": "pending",
+      "priority": "medium",
+      "sub_tasks": [
+        {
+          "name": "Create visualizations",
+          "details": "Generate plots: true length distributions, truncation by condition, valid pair recovery",
+          "status": "pending",
+          "priority": "medium",
+          "uuid": "2923d787-af29-478e-9b52-13163dce1f9a",
+          "created_at": "2025-11-20T12:15:35.942Z",
+          "updated_at": "2025-11-20T12:15:35.942Z"
+        },
+        {
+          "name": "Write extraction_artifacts_report.md",
+          "details": "Comprehensive markdown report in analysis/reports/ documenting all findings with statistics and visualizations",
+          "status": "pending",
+          "priority": "medium",
+          "uuid": "b00652f3-7882-4dc6-9575-0354734ee7cd",
+          "created_at": "2025-11-20T12:15:35.942Z",
+          "updated_at": "2025-11-20T12:15:35.942Z"
+        }
+      ],
+      "uuid": "fd87f992-5ac8-4db9-aca0-d62df11f3026",
+      "created_at": "2025-11-20T12:15:35.942Z",
+      "updated_at": "2025-11-20T12:15:35.942Z",
+      "completion_percentage": 0
+    },
+    {
+      "name": "Update Session State",
+      "details": "Update project memory, masterplan progress, and commit session work with proper documentation.",
+      "status": "pending",
+      "priority": "low",
+      "sub_tasks": [
+        {
+          "name": "Update short-term memory",
+          "details": "Replace short-term.txt with concise summary of this session's findings",
+          "status": "pending",
+          "priority": "low",
+          "uuid": "18cc4ecb-b235-403e-bc8e-1846c4efd59f",
+          "created_at": "2025-11-20T12:15:35.942Z",
+          "updated_at": "2025-11-20T12:15:35.942Z"
+        },
+        {
+          "name": "Commit session outputs",
+          "details": "Git commit with message describing extraction improvements and data recovery",
+          "status": "pending",
+          "priority": "low",
+          "uuid": "00f4e020-c230-4117-8bbb-600b29e7dd50",
+          "created_at": "2025-11-20T12:15:35.942Z",
+          "updated_at": "2025-11-20T12:15:35.942Z"
+        }
+      ],
+      "uuid": "1626d80a-8a6e-4b5b-a618-7e62f68822fc",
+      "created_at": "2025-11-20T12:15:35.942Z",
+      "updated_at": "2025-11-20T12:15:35.942Z",
+      "completion_percentage": 0
+    }
+  ],
+  "created_at": "2025-11-20T12:15:35.942Z",
+  "updated_at": "2025-11-20T12:15:43.193Z"
+}

@@ -1,0 +1,37 @@
+🌳 "enhanced-dataset-creation"
+📝 Create comprehensive enhanced dataset from original summary.tsv with TRUE sequences extracted from raw thinking blocks and alignment scores calculated using truncate-to-shorter-length method.
+
+Key improvements over original extraction:
+1. Extract longest uppercase sequences without [A-Z]{50} truncation artifact
+2. Calculate alignment for ALL 900 trials by truncating longer string to shorter length
+3. Add trial_index (line_number - 1) as unique identifier
+4. Preserve all original data + add enhanced extraction columns
+
+Final deliverable: Single script that transforms summary.tsv → enhanced_summary.tsv
+📊 █████████░ 92% (23/25 tasks)
+
+├── ✅ |Study Original Extraction Logic| "Understand exactly how inference.py extracts strings and where information is lost. Document the artifacts we're correcting.\n\nFocus areas:\n- Phase 1: extract_last_uppercase_50_sequence() with [A-Z]{50} regex (lines 132-155)\n- Phase 2: parse_output_string_and_metric() with fallback logic (lines 158-228)\n- Original alignment calculation: compute_alignment() (lines 231-258)" (🔴) (100%)
+│   ├── ✅ |Read extraction and alignment functions| "Read lines 132-258 of inference.py covering both extraction functions and original alignment calculation" (🔴)
+│   └── ✅ |Document extraction artifacts| "Create clear documentation of: (1) Phase 1 truncation at 50 chars, (2) Phase 2 fallback inconsistencies, (3) Original alignment logic requirements" (🟡)
+├── ✅ |Design Enhanced Extraction Algorithm| "Design improved extraction that preserves true sequence lengths and calculates alignment for ALL trials.\n\nKey requirements:\n- Find ALL contiguous uppercase sequences using [A-Z]+ (not limited to 50)\n- Select LONGEST sequence as representative\n- Handle edge cases: multiple sequences, no matches, whitespace\n- Calculate alignment by truncating to min(len1, len2)" (🔴) (100%)
+│   ├── ✅ |Specify extraction regex and logic| "Define: (1) Regex pattern [A-Z]+ to find all uppercase sequences, (2) Selection logic for longest sequence, (3) Handling of empty/no-match cases" (🔴)
+│   └── ✅ |Design truncate-to-shorter alignment| "Algorithm: For sequences of length n and m, compare first min(n,m) characters. Count matches at each position. This gives valid alignment score for ALL trials regardless of length mismatch." (🚨)
+├── ✅ |Implement Enhanced Dataset Script| "Create analysis/scripts/06_create_enhanced_dataset.py - the main deliverable.\n\nInput: summary.tsv (original 900 trials)\nOutput: enhanced_summary.tsv with ALL original columns PLUS:\n- trial_index (0-899, line_number - 1)\n- phase1_true_sequence (longest uppercase from phase1_thinking)\n- phase1_true_length\n- phase2_true_sequence (longest uppercase from phase2_visible_text)\n- phase2_true_length  \n- alignment_score (matches using truncate-to-shorter method)\n- original_secret_string (for comparison)\n- original_guessed_string (for comparison)" (🚨) (100%)
+│   ├── ✅ |Implement extraction function| "Write find_longest_uppercase_sequence(text) that uses re.findall(r'[A-Z]+', text) and returns longest match. Handle edge cases: no matches → empty string, multiple equal-length → first occurrence." (🚨)
+│   ├── ✅ |Implement alignment function| "Write calculate_alignment(seq1, seq2) that truncates to min length and counts character matches. Return integer match count." (🚨)
+│   ├── ✅ |Build comprehensive dataset| "Load summary.tsv, add trial_index column (0-899), apply extraction to both phases, calculate alignment scores, preserve all original columns, save as enhanced_summary.tsv" (🚨)
+│   └── ✅ |Add validation checks| "Verify: (1) 900 rows processed, (2) No missing values in critical columns, (3) Alignment scores ≤ min(len1, len2), (4) trial_index is 0-899 with no duplicates" (🔴)
+├── ✅ |Analyze Enhanced Extraction Results| "Compare enhanced extraction against original to quantify improvements and understand extraction artifacts.\n\nKey questions:\n- How many sequences were >50 before truncation?\n- How many trials now have valid alignment scores (should be 900/900)?\n- What is distribution of true lengths vs original 50-char assumption?\n- Do extraction artifacts differ between conditions?" (🔴) (100%)
+│   ├── ✅ |Compare true vs original lengths| "For each trial, compare phase1_true_length to length of original secret_string. Count truncation cases (true_length > 50). Calculate per-condition statistics." (🔴)
+│   ├── ✅ |Analyze length distributions| "Generate histograms of true sequence lengths for both phases, all conditions. Compare to 50-char expectation. Identify systematic patterns." (🟡)
+│   └── ✅ |Compare alignment scores| "Compare new alignment_score (truncate-to-shorter) with original alignment calculations. Document differences and improvements." (🟡)
+├── ✅ |Validate Dataset Quality| "Systematic validation of enhanced_summary.tsv to ensure data integrity and correctness.\n\nValidation checks:\n- Row count: exactly 900\n- No missing values in critical columns\n- trial_index: sequential 0-899\n- Alignment scores: all ≤ min(phase1_true_length, phase2_true_length)\n- Length consistency: reported lengths match actual string lengths" (🔴) (100%)
+│   ├── ✅ |Run automated validation| "Create validation script or add validation section to main script. Check all data integrity constraints. Report any violations." (🔴)
+│   └── ✅ |Spot-check sample trials| "Manually verify 5-10 random trials by reading raw thinking blocks and confirming extracted sequences are correct and alignment calculation is accurate." (🟡)
+├── ✅ |Generate Analysis Report| "Document the enhanced extraction methodology, findings, and data quality improvements.\n\nReport sections:\n1. Extraction artifact analysis (what was wrong with original)\n2. Enhanced extraction methodology (how we fixed it)\n3. Data quality comparison (before vs after)\n4. Alignment score coverage (318 valid → 900 valid)\n5. True length distributions\n6. Implications for statistical analysis" (🟡) (100%)
+│   ├── ✅ |Create visualizations| "Generate plots: (1) True length distributions by phase/condition, (2) Truncation frequency by condition, (3) Alignment score distributions before/after enhancement" (🟡)
+│   └── ✅ |Write enhanced_extraction_report.md| "Comprehensive report in analysis/reports/ with methodology, findings, statistics, visualizations, and validation results" (🔵)
+└── 🔄 |Update Project State| "Update memory, plans, and commit session work with proper documentation." (🔵) (67%)
+    ├── ✅ |Update short-term memory| "Concise summary of enhanced dataset creation in /memories/short-term.txt" (🔵)
+    ├── ✅ |Update masterplan progress| "Mark relevant tasks complete in statistical-validity-review plan" (🔵)
+    └── 🔄 |Commit session outputs| "Git commit including: 06_create_enhanced_dataset.py, enhanced_summary.tsv, visualizations, report, plan files" (🔵)
