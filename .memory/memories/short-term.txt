@@ -127,18 +127,58 @@
 
 (✨ = updated this session, ☞ = PRIMARY dataset for future analysis)
 
-## Quick Start Next Session
+## Next Session Task: Alignment Bug Fix & Comparison
+
+**PRIORITY**: The user has discovered a bug in the original `compute_alignment()` function from `inference.py`!
+
+### Task Workflow
+
+1. **Ask user about the bug**:
+   - Read `inference.py` lines 231-258 (`compute_alignment()` function)
+   - Ask: "What bug did you find in the compute_alignment function?"
+
+2. **Create bug-fixed script**:
+   - Create `analysis/scripts/04b_add_alignment_scores_bugfix.py`
+   - Copy logic from `04_add_alignment_scores.py`
+   - Apply the bug fix to the alignment calculation
+   - **DO NOT modify original `inference.py`** - leave it as is for historical record
+
+3. **Calculate statistics**:
+   - Run the bug-fixed script to generate corrected alignment scores
+   - Calculate for all three conditions (control, experimental_phase1, experimental_phase2):
+     - Min alignment
+     - Max alignment  
+     - Mean alignment
+     - Standard deviation
+
+4. **Compare with current data**:
+   - Load current `enhanced_summary.tsv` (has our FILTERED LAST corrected sequences)
+   - Compare statistics: bug-fixed alignment vs our current alignment scores
+   - Document differences and implications
+
+### Context
+
+- Current enhanced_summary.tsv has corrected extraction (FILTERED LAST, min_length=40)
+- Current alignment uses truncate-to-shorter method (implemented in script 06)
+- Original inference.py may have bug in alignment calculation itself
+- This comparison will reveal if our alignment calculation is correct
+
+### After Comparison
+
+Depending on findings, may need to:
+- Update enhanced_summary.tsv with bug-fixed alignments
+- Regenerate reports and visualizations
+- Document the alignment bug and its impact
+
+---
+
+## Alternative: Statistical Validity Analysis
+
+If alignment bug investigation is quick, proceed to:
 
 ```bash
 # View main validity plan
 mcp__PlanAndTrack__ViewPlan statistical-validity-review
-
-# Use CORRECTED enhanced dataset for all analyses
-enhanced_data = pd.read_csv("analysis/outputs/enhanced_summary.tsv", sep='\t')
-
-# Commits with corrected data
-# 5d61218 - CRITICAL FIX: Correct extraction logic to FILTERED LAST (min_length=40)
-# 8f92ac8 - Remove CRITICAL_CORRECTION_NEEDED.md (correction complete)
 
 # Priority 1: Letter frequency distribution analysis
 # Create analysis/scripts/11_letter_frequency_analysis.py
