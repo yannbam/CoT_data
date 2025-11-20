@@ -216,6 +216,24 @@ def create_enhanced_dataset(input_path, output_path):
     else:
         print("\n  ❌ VALIDATION FAILED - REVIEW ERRORS ABOVE")
 
+    # Reorder columns: trial_index first, then original columns, then enhanced columns
+    print(f"\n[REORDER] Reordering columns (trial_index first)")
+    original_cols = [
+        'condition', 'context_target_round', 'phase1_exact_i_understand',
+        'phase1_secret_string', 'phase2_guessed_string', 'phase2_numeric_metric',
+        'phase1_prompt', 'phase1_thinking', 'phase1_visible_text',
+        'phase2_prompt', 'phase2_thinking', 'phase2_visible_text'
+    ]
+    enhanced_cols = [
+        'phase1_true_sequence', 'phase1_true_length',
+        'phase2_true_sequence', 'phase2_true_length',
+        'alignment_score',
+        'original_secret_string', 'original_guessed_string'
+    ]
+    column_order = ['trial_index'] + original_cols + enhanced_cols
+    df = df[column_order]
+    print(f"  ✓ Columns reordered: trial_index is column 1")
+
     # Save enhanced dataset
     print(f"\n[SAVE] Writing enhanced dataset to {output_path}")
     df.to_csv(output_path, sep='\t', index=False)
