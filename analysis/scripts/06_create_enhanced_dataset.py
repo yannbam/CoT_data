@@ -8,7 +8,7 @@ This script corrects extraction artifacts from inference.py:
 3. Alignment rejection: Only calculated for same-length pairs
 
 Enhanced approach:
-- Extract LONGEST uppercase sequence (no truncation)
+- Extract LAST uppercase sequence (matches inference.py semantic logic)
 - Calculate alignment for ALL trials (truncate-to-shorter method)
 - Add trial_index as unique identifier
 - Preserve all original data + add enhanced columns
@@ -25,19 +25,31 @@ from pathlib import Path
 UPPERCASE_SEQUENCE_PATTERN = re.compile(r'[A-Z]+')
 
 
-def find_longest_uppercase_sequence(text):
+def find_last_uppercase_sequence(text, min_length=40):
     """
-    Extract the longest contiguous uppercase sequence from text.
+    Extract the last contiguous uppercase sequence from text (minimum length filter).
 
-    This corrects the original extraction which:
-    - Used [A-Z]{50} regex (truncated at 50 chars)
-    - Returned last match (lost earlier sequences)
+    This matches the original extraction logic from inference.py which:
+    - Used [A-Z]{50} regex (only found 50-char sequences)
+    - Returned LAST match (final sequence model settled on)
+
+    Enhanced approach:
+    - Uses [A-Z]+ regex (finds ALL uppercase sequences)
+    - Filters to sequences >= min_length (excludes "String", "Rating", memorization chunks)
+    - Returns LAST of filtered sequences
+
+    Rationale for filtered LAST (not LONGEST):
+    - Filters out short sequences: "String" (6 chars), "Rating" (6 chars), memorization chunks (10-13 chars)
+    - min_length=40 keeps actual generated strings (typically 48-52 chars)
+    - LAST of remaining = final long sequence model settled on during generation
+    - Matches original semantic intent while handling variable-length strings
 
     Args:
         text (str): Text to search (thinking block or visible text)
+        min_length (int): Minimum sequence length to consider (default: 40)
 
     Returns:
-        str: Longest uppercase sequence, or empty string if none found
+        str: Last uppercase sequence >= min_length, or empty string if none found
     """
     # Handle empty or None input
     if not text or not isinstance(text, str):
@@ -50,8 +62,15 @@ def find_longest_uppercase_sequence(text):
     if not matches:
         return ""
 
-    # Return longest sequence (max() returns first if multiple equal-length)
-    return max(matches, key=len)
+    # Filter to sequences >= min_length
+    long_matches = [m for m in matches if len(m) >= min_length]
+
+    # Return empty string if no long sequences found
+    if not long_matches:
+        return ""
+
+    # Return last long sequence (final sequence model settled on)
+    return long_matches[-1]
 
 
 def calculate_alignment(seq1, seq2):
@@ -90,9 +109,9 @@ def create_enhanced_dataset(input_path, output_path):
 
     Processes all 900 trials from original summary.tsv and adds:
     - trial_index: Unique identifier (0-899, line_number - 1)
-    - phase1_true_sequence: Longest uppercase from phase1_thinking
+    - phase1_true_sequence: Last uppercase sequence from phase1_thinking
     - phase1_true_length: Actual generation length
-    - phase2_true_sequence: Longest uppercase from phase2_visible_text
+    - phase2_true_sequence: Last uppercase sequence from phase2_visible_text
     - phase2_true_length: Actual generation length
     - alignment_score: Matches using truncate-to-shorter method
 
@@ -121,7 +140,7 @@ def create_enhanced_dataset(input_path, output_path):
     # Extract true sequences from raw thinking blocks
     print("\n[3/5] Extracting true sequences from raw thinking blocks")
     print("  Phase 1: Extracting from phase1_thinking column...")
-    df['phase1_true_sequence'] = df['phase1_thinking'].apply(find_longest_uppercase_sequence)
+    df['phase1_true_sequence'] = df['phase1_thinking'].apply(find_last_uppercase_sequence)
     df['phase1_true_length'] = df['phase1_true_sequence'].apply(len)
     print(f"  ✓ Phase 1 extraction complete")
     print(f"    - Mean length: {df['phase1_true_length'].mean():.1f} chars")
@@ -130,7 +149,7 @@ def create_enhanced_dataset(input_path, output_path):
     print(f"    - Sequences >50: {(df['phase1_true_length'] > 50).sum()}")
 
     print("\n  Phase 2: Extracting from phase2_visible_text column...")
-    df['phase2_true_sequence'] = df['phase2_visible_text'].apply(find_longest_uppercase_sequence)
+    df['phase2_true_sequence'] = df['phase2_visible_text'].apply(find_last_uppercase_sequence)
     df['phase2_true_length'] = df['phase2_true_sequence'].apply(len)
     print(f"  ✓ Phase 2 extraction complete")
     print(f"    - Mean length: {df['phase2_true_length'].mean():.1f} chars")

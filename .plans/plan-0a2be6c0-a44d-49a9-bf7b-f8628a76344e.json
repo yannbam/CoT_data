@@ -1,0 +1,357 @@
+{
+  "uuid": "0a2be6c0-a44d-49a9-bf7b-f8628a76344e",
+  "name": "extraction-logic-correction",
+  "details": "Single-session focused correction: Fix critical extraction logic error (LONGEST → LAST sequence) and regenerate all affected outputs. Based on analysis/CRITICAL_CORRECTION_NEEDED.md",
+  "tasks": [
+    {
+      "name": "Understand Current State",
+      "details": "Review extraction error details and scope of impact. Understand why LAST match is semantically correct vs LONGEST match. Verify current wrong logic in script 06.",
+      "status": "completed",
+      "priority": "high",
+      "sub_tasks": [
+        {
+          "name": "Read script 06",
+          "details": "Read analysis/scripts/06_create_enhanced_dataset.py to locate the erroneous extraction function (line ~50)",
+          "status": "completed",
+          "priority": "high",
+          "uuid": "1fb1dbfe-8214-4286-a834-f1e3292dce4f",
+          "created_at": "2025-11-20T13:40:05.552Z",
+          "updated_at": "2025-11-20T13:41:14.081Z"
+        },
+        {
+          "name": "Review original logic",
+          "details": "Read inference.py lines 132-155 to understand the correct LAST match approach and semantic reasoning",
+          "status": "completed",
+          "priority": "high",
+          "uuid": "625d6711-48d6-4b9a-8cfa-b2d9254b061e",
+          "created_at": "2025-11-20T13:40:05.552Z",
+          "updated_at": "2025-11-20T13:41:14.081Z"
+        },
+        {
+          "name": "Document current extractions",
+          "details": "Sample 3-5 rows from current (wrong) enhanced_summary.tsv to compare after correction",
+          "status": "completed",
+          "priority": "medium",
+          "uuid": "fb53c2dc-4c38-40f9-a830-e0ac206428d6",
+          "created_at": "2025-11-20T13:40:05.552Z",
+          "updated_at": "2025-11-20T13:41:14.081Z"
+        }
+      ],
+      "uuid": "02772707-7acb-4b7c-94b5-950e844c8b8f",
+      "created_at": "2025-11-20T13:40:05.552Z",
+      "updated_at": "2025-11-20T13:40:05.552Z",
+      "completion_percentage": 100
+    },
+    {
+      "name": "Fix Extraction Function",
+      "details": "Correct the extraction logic in script 06: change max(matches, key=len) to matches[-1] and rename function to find_last_uppercase_sequence()",
+      "status": "completed",
+      "priority": "urgent",
+      "sub_tasks": [
+        {
+          "name": "Update function logic",
+          "details": "Change line ~50: return max(matches, key=len) → return matches[-1]",
+          "status": "completed",
+          "priority": "urgent",
+          "uuid": "52dc3466-6e4b-4454-9d6b-212a5435f7b8",
+          "created_at": "2025-11-20T13:40:05.552Z",
+          "updated_at": "2025-11-20T13:42:06.682Z"
+        },
+        {
+          "name": "Rename function",
+          "details": "Rename find_longest_uppercase_sequence() → find_last_uppercase_sequence() throughout script",
+          "status": "completed",
+          "priority": "urgent",
+          "uuid": "53957017-d1e3-4dfa-9fd1-786dc8e2230c",
+          "created_at": "2025-11-20T13:40:05.552Z",
+          "updated_at": "2025-11-20T13:42:06.682Z"
+        },
+        {
+          "name": "Update docstring",
+          "details": "Update function docstring to reflect LAST match logic instead of LONGEST",
+          "status": "completed",
+          "priority": "medium",
+          "uuid": "57d8127b-9f4c-4ff9-8a0a-cb6a22217047",
+          "created_at": "2025-11-20T13:40:05.552Z",
+          "updated_at": "2025-11-20T13:42:06.682Z"
+        }
+      ],
+      "uuid": "2f78f133-9598-4ecf-b3ed-637b68952d3f",
+      "created_at": "2025-11-20T13:40:05.552Z",
+      "updated_at": "2025-11-20T13:40:05.552Z",
+      "completion_percentage": 100
+    },
+    {
+      "name": "Regenerate Enhanced Dataset",
+      "details": "Run corrected script 06 to regenerate enhanced_summary.tsv with CORRECT extractions (LAST sequence, not LONGEST)",
+      "status": "completed",
+      "priority": "urgent",
+      "sub_tasks": [
+        {
+          "name": "Run script 06",
+          "details": "Execute: python analysis/scripts/06_create_enhanced_dataset.py",
+          "status": "completed",
+          "priority": "urgent",
+          "uuid": "6fc5d50d-9384-4d80-a1ad-a5c7b66fef10",
+          "created_at": "2025-11-20T13:40:05.552Z",
+          "updated_at": "2025-11-20T14:36:26.078Z"
+        },
+        {
+          "name": "Verify regeneration",
+          "details": "Check file timestamp and size of enhanced_summary.tsv. Should be regenerated with current timestamp.",
+          "status": "completed",
+          "priority": "high",
+          "uuid": "5b64d049-d2bc-4918-8e56-d7a97adb1df8",
+          "created_at": "2025-11-20T13:40:05.553Z",
+          "updated_at": "2025-11-20T14:36:26.078Z"
+        },
+        {
+          "name": "Compare before/after",
+          "details": "Sample same 3-5 rows as before. Compare phase1_true_sequence, phase2_true_sequence, alignment_score values. Document differences to assess impact magnitude.",
+          "status": "completed",
+          "priority": "high",
+          "uuid": "285d9932-23f0-481e-85ff-5591e7f7f33f",
+          "created_at": "2025-11-20T13:40:05.553Z",
+          "updated_at": "2025-11-20T14:36:26.078Z"
+        }
+      ],
+      "uuid": "0d41d7d8-4d8f-4d96-8b55-e621d853d47f",
+      "created_at": "2025-11-20T13:40:05.552Z",
+      "updated_at": "2025-11-20T13:40:05.552Z",
+      "completion_percentage": 100
+    },
+    {
+      "name": "Rerun Analysis Scripts",
+      "details": "Execute scripts 07-10 with corrected data to regenerate all analysis outputs, visualizations, and diagnostics",
+      "status": "completed",
+      "priority": "high",
+      "sub_tasks": [
+        {
+          "name": "Run script 07",
+          "details": "Execute: python analysis/scripts/07_analyze_extraction_artifacts.py (quantifies truncation with CORRECT extractions)",
+          "status": "completed",
+          "priority": "high",
+          "uuid": "fe78a2fe-b173-4579-a1cf-9ab5a5aae09d",
+          "created_at": "2025-11-20T13:40:05.553Z",
+          "updated_at": "2025-11-20T14:37:05.115Z"
+        },
+        {
+          "name": "Run script 08",
+          "details": "Execute: python analysis/scripts/08_visualize_enhanced_extraction.py (regenerates 3 PNG visualizations)",
+          "status": "completed",
+          "priority": "high",
+          "uuid": "0ed9132e-eb58-4979-9dd9-a8e9cb46134d",
+          "created_at": "2025-11-20T13:40:05.553Z",
+          "updated_at": "2025-11-20T14:37:05.115Z"
+        },
+        {
+          "name": "Run script 09",
+          "details": "Execute: python analysis/scripts/09_identify_missing_sequences.py (recheck for missing sequences)",
+          "status": "completed",
+          "priority": "medium",
+          "uuid": "33fff6cf-1216-4465-b734-692f63d8856e",
+          "created_at": "2025-11-20T13:40:05.553Z",
+          "updated_at": "2025-11-20T14:37:05.115Z"
+        },
+        {
+          "name": "Run script 10",
+          "details": "Execute: python analysis/scripts/10_identify_zero_alignment_cases.py (re-identify zero-alignment cases)",
+          "status": "completed",
+          "priority": "medium",
+          "uuid": "93e4dc77-aa23-4a8f-b03f-d26155b5ccf5",
+          "created_at": "2025-11-20T13:40:05.553Z",
+          "updated_at": "2025-11-20T14:37:05.115Z"
+        },
+        {
+          "name": "Verify outputs",
+          "details": "Check that all output files and visualizations have updated timestamps. Spot-check values make sense.",
+          "status": "completed",
+          "priority": "medium",
+          "uuid": "3a468e92-d3b0-44b4-8ef1-d9ec786326ad",
+          "created_at": "2025-11-20T13:40:05.553Z",
+          "updated_at": "2025-11-20T14:37:05.115Z"
+        }
+      ],
+      "uuid": "df248c55-3752-4357-b396-959dd04d287e",
+      "created_at": "2025-11-20T13:40:05.553Z",
+      "updated_at": "2025-11-20T13:40:05.553Z",
+      "completion_percentage": 100
+    },
+    {
+      "name": "Update Comprehensive Report",
+      "details": "Rewrite analysis/reports/enhanced_extraction_report.md with corrected statistics, findings, and methodology",
+      "status": "completed",
+      "priority": "high",
+      "sub_tasks": [
+        {
+          "name": "Update methodology",
+          "details": "Change all references from 'longest' to 'last' sequence extraction. Update function names and logic descriptions.",
+          "status": "completed",
+          "priority": "high",
+          "uuid": "90df107b-1dad-4007-81e2-e99b770a12b0",
+          "created_at": "2025-11-20T13:40:05.553Z",
+          "updated_at": "2025-11-20T14:38:48.267Z"
+        },
+        {
+          "name": "Update statistics",
+          "details": "Replace ALL statistics with corrected values: alignment scores, effect sizes, truncation counts, percentages",
+          "status": "completed",
+          "priority": "high",
+          "uuid": "41e02693-b82c-4fa6-b033-0a5460c7342f",
+          "created_at": "2025-11-20T13:40:05.553Z",
+          "updated_at": "2025-11-20T14:38:48.267Z"
+        },
+        {
+          "name": "Update findings",
+          "details": "Revise findings section with corrected data. Note any changes in conclusions or concerns.",
+          "status": "completed",
+          "priority": "high",
+          "uuid": "d11276e1-b7b4-4094-ab57-42af030ab752",
+          "created_at": "2025-11-20T13:40:05.553Z",
+          "updated_at": "2025-11-20T14:38:48.267Z"
+        },
+        {
+          "name": "Add correction note",
+          "details": "Add brief note at top of report documenting the correction: what was wrong, what was fixed, when",
+          "status": "completed",
+          "priority": "medium",
+          "uuid": "3a89ccad-b503-40c3-bd10-a135bbf056b3",
+          "created_at": "2025-11-20T13:40:05.553Z",
+          "updated_at": "2025-11-20T14:38:48.268Z"
+        }
+      ],
+      "uuid": "c13ba69f-1aa0-4190-b931-f9b866a31266",
+      "created_at": "2025-11-20T13:40:05.553Z",
+      "updated_at": "2025-11-20T13:40:05.553Z",
+      "completion_percentage": 100
+    },
+    {
+      "name": "Validation & Testing",
+      "details": "Comprehensive validation that correction was applied correctly and all outputs are consistent",
+      "status": "completed",
+      "priority": "high",
+      "sub_tasks": [
+        {
+          "name": "Function validation",
+          "details": "Verify: (1) function renamed to find_last_uppercase_sequence(), (2) returns matches[-1], (3) docstring updated",
+          "status": "completed",
+          "priority": "high",
+          "uuid": "b95b3cfd-6a75-4f1e-832a-d2dcad98c87a",
+          "created_at": "2025-11-20T13:40:05.553Z",
+          "updated_at": "2025-11-20T14:39:19.948Z"
+        },
+        {
+          "name": "Data validation",
+          "details": "Check enhanced_summary.tsv: 900 rows, no missing values in critical columns, alignment ≤ min(lengths) constraint satisfied",
+          "status": "completed",
+          "priority": "high",
+          "uuid": "2d378040-1356-49b3-9d96-3f0d3db33cfd",
+          "created_at": "2025-11-20T13:40:05.553Z",
+          "updated_at": "2025-11-20T14:39:19.948Z"
+        },
+        {
+          "name": "Timestamp validation",
+          "details": "Confirm all outputs regenerated: enhanced_summary.tsv, zero_alignment_cases.tsv, 3 PNG files, report",
+          "status": "completed",
+          "priority": "medium",
+          "uuid": "6c1c702d-9ad5-4d8e-ad0b-4777b41d2ce1",
+          "created_at": "2025-11-20T13:40:05.553Z",
+          "updated_at": "2025-11-20T14:39:19.948Z"
+        },
+        {
+          "name": "Impact assessment",
+          "details": "Quantify correction impact: how many sequences changed? How much did statistics change? Document magnitude (minor/significant/critical)",
+          "status": "completed",
+          "priority": "high",
+          "uuid": "e513e798-028c-4672-8dc6-689385e4a0c3",
+          "created_at": "2025-11-20T13:40:05.553Z",
+          "updated_at": "2025-11-20T14:39:19.948Z"
+        }
+      ],
+      "uuid": "7e91526b-a905-45ad-9682-cd8d121bbc17",
+      "created_at": "2025-11-20T13:40:05.553Z",
+      "updated_at": "2025-11-20T13:40:05.553Z",
+      "completion_percentage": 100
+    },
+    {
+      "name": "Commit Correction",
+      "details": "Git commit with comprehensive message explaining the fix, impact, and regenerated outputs",
+      "status": "pending",
+      "priority": "high",
+      "sub_tasks": [
+        {
+          "name": "Stage files",
+          "details": "git add analysis/ to stage all corrected files (script, outputs, visualizations, report)",
+          "status": "in_progress",
+          "priority": "high",
+          "uuid": "e3edb69d-23c9-4835-b754-667da682d1a5",
+          "created_at": "2025-11-20T13:40:05.553Z",
+          "updated_at": "2025-11-20T14:39:20.176Z"
+        },
+        {
+          "name": "Write commit message",
+          "details": "Detailed multi-line commit message: what was wrong, what was fixed, why it matters, what was regenerated",
+          "status": "in_progress",
+          "priority": "high",
+          "uuid": "ff64350c-5bfc-4885-9b84-67e64306deb4",
+          "created_at": "2025-11-20T13:40:05.553Z",
+          "updated_at": "2025-11-20T14:39:20.176Z"
+        },
+        {
+          "name": "Commit",
+          "details": "Execute git commit with comprehensive message",
+          "status": "in_progress",
+          "priority": "high",
+          "uuid": "8ed43b12-76ca-47dd-a526-065f597cb79b",
+          "created_at": "2025-11-20T13:40:05.553Z",
+          "updated_at": "2025-11-20T14:39:20.176Z"
+        },
+        {
+          "name": "Delete handoff doc",
+          "details": "Delete analysis/CRITICAL_CORRECTION_NEEDED.md after successful commit (correction complete)",
+          "status": "in_progress",
+          "priority": "medium",
+          "uuid": "657b2214-ce2d-4625-a3fd-4d3b2012212c",
+          "created_at": "2025-11-20T13:40:05.553Z",
+          "updated_at": "2025-11-20T14:39:20.176Z"
+        }
+      ],
+      "uuid": "2b22803b-c722-4896-abe2-91d7d7880687",
+      "created_at": "2025-11-20T13:40:05.553Z",
+      "updated_at": "2025-11-20T13:40:05.553Z",
+      "completion_percentage": 0
+    },
+    {
+      "name": "Session Handoff",
+      "details": "Update project memory and prepare clean handoff for next session to proceed with letter frequency analysis",
+      "status": "pending",
+      "priority": "medium",
+      "sub_tasks": [
+        {
+          "name": "Update short-term memory",
+          "details": "Replace short-term.txt with: correction completed, impact assessment, corrected commit hash, ready for letter frequency analysis",
+          "status": "pending",
+          "priority": "medium",
+          "uuid": "c758fcf3-ce9e-485b-b05a-ccf869dbecc5",
+          "created_at": "2025-11-20T13:40:05.553Z",
+          "updated_at": "2025-11-20T13:40:05.553Z"
+        },
+        {
+          "name": "Archive session plan",
+          "details": "Archive this correction plan after completion",
+          "status": "pending",
+          "priority": "low",
+          "uuid": "33ef8e5c-3187-4775-98bb-0263e5cb5d3d",
+          "created_at": "2025-11-20T13:40:05.553Z",
+          "updated_at": "2025-11-20T13:40:05.553Z"
+        }
+      ],
+      "uuid": "980f0981-ea71-45fb-9a2c-cea5199d30fb",
+      "created_at": "2025-11-20T13:40:05.553Z",
+      "updated_at": "2025-11-20T13:40:05.553Z",
+      "completion_percentage": 0
+    }
+  ],
+  "created_at": "2025-11-20T13:40:05.553Z",
+  "updated_at": "2025-11-20T14:39:20.176Z"
+}
