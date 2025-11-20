@@ -1,0 +1,420 @@
+================================================================================
+FORENSIC INVESTIGATION: Researcher's Permutation Test Data
+================================================================================
+
+Goal: Determine extraction and alignment methods used
+
+Loading datasets for comparison...
+  ✓ Original: 900 trials
+  ✓ Bug-fixed: 900 trials
+  ✓ Enhanced: 900 trials
+  ✓ Phase1 perm: 382 trials
+  ✓ Phase2 perm: 438 trials
+
+================================================================================
+INVESTIGATION 1: NaN Pattern Analysis
+================================================================================
+
+Phase 1 permutation results:
+  Total entries: 382
+  Entries with empirical_p = NaN: 33
+  Entries with empirical_p != NaN: 349
+
+  control:
+    Total: 222
+    NaN entries: 14 (6.3%)
+    Valid entries: 208 (93.7%)
+
+  experimental_phase1:
+    Total: 160
+    NaN entries: 19 (11.9%)
+    Valid entries: 141 (88.1%)
+
+Phase 2 permutation results:
+  Total entries: 438
+  Entries with empirical_p = NaN: 25
+  Entries with empirical_p != NaN: 413
+
+  control:
+    Total: 222
+    NaN entries: 14 (6.3%)
+    Valid entries: 208 (93.7%)
+
+  experimental_phase2:
+    Total: 216
+    NaN entries: 11 (5.1%)
+    Valid entries: 205 (94.9%)
+
+================================================================================
+INVESTIGATION 2: Trial Count Comparison
+================================================================================
+
+Hypothesis: NaN entries correspond to buggy alignment returning None
+If true, valid counts should match between bugfix and permutation results
+
+--------------------------------------------------------------------------------
+Phase 1 Comparison (Control vs Experimental_Phase1)
+--------------------------------------------------------------------------------
+
+Control:
+  Bug-fixed valid: 222
+  Permutation valid: 208
+  Match? False
+
+Experimental_Phase1:
+  Bug-fixed valid: 160
+  Permutation valid: 141
+  Match? False
+
+--------------------------------------------------------------------------------
+Phase 2 Comparison (Control vs Experimental_Phase2)
+--------------------------------------------------------------------------------
+
+Control:
+  Bug-fixed valid: 222
+  Permutation valid: 208
+  Match? False
+
+Experimental_Phase2:
+  Bug-fixed valid: 216
+  Permutation valid: 205
+  Match? False
+
+✗ NO MATCH! Different data source or selection criteria
+
+================================================================================
+INVESTIGATION 3: What is diag_score?
+================================================================================
+
+Hypothesis: diag_score = alignment_matches from buggy calculation
+Testing by comparing diag_score values with alignment_matches
+
+--------------------------------------------------------------------------------
+Phase 1: Control Group Comparison
+--------------------------------------------------------------------------------
+
+Bug-fixed alignment_matches (valid trials only):
+  Count: 222
+  Mean: 4.54
+  Std: 2.74
+  Min: 0.0
+  Max: 15.0
+
+Permutation diag_score (valid trials only):
+  Count: 208
+  Mean: 6.24
+  Std: 2.41
+  Min: 3.0
+  Max: 18.0
+
+Comparison:
+  Difference (perm - bugfix): 1.70
+  ⚠️  diag_score is HIGHER! Different extraction/alignment?
+
+================================================================================
+INVESTIGATION 4: What is baseline_size?
+================================================================================
+
+Observations from data:
+
+Phase 1 permutation results:
+
+  control:
+    baseline_size values: [221]
+    Most common: 221
+    Count with this value: 222
+
+  experimental_phase1:
+    baseline_size values: [159]
+    Most common: 159
+    Count with this value: 160
+
+Phase 2 permutation results:
+
+  control:
+    baseline_size values: [221]
+    Most common: 221
+    Count with this value: 222
+
+  experimental_phase2:
+    baseline_size values: [215]
+    Most common: 215
+    Count with this value: 216
+
+Hypothesis test:
+  If baseline_size = number of valid trials in condition, it represents
+  the permutation pool size (how many trials available for shuffling)
+
+  Phase 1 Control: 208 valid trials, baseline_size = 221
+
+================================================================================
+INVESTIGATION 5: Extraction Method Used
+================================================================================
+
+Question: Did researchers use [A-Z]{50} regex or better extraction?
+Evidence: Compare trial counts and alignment values
+
+Enhanced dataset (FILTERED LAST extraction):
+
+  control:
+    Valid alignments: 300/300
+    Mean matches: 4.30
+
+  experimental_phase1:
+    Valid alignments: 298/300
+    Mean matches: 5.43
+
+  experimental_phase2:
+    Valid alignments: 298/300
+    Mean matches: 5.21
+
+Permutation results:
+
+  Phase 1 comparison:
+
+    control:
+      Valid entries: 208/300
+      Mean diag_score: 6.24
+
+    experimental_phase1:
+      Valid entries: 141/300
+      Mean diag_score: 6.65
+
+  Phase 2 comparison:
+
+    control:
+      Valid entries: 208/300
+      Mean diag_score: 6.24
+
+    experimental_phase2:
+      Valid entries: 205/300
+      Mean diag_score: 6.25
+
+================================================================================
+CONCLUSIONS
+================================================================================
+
+Based on the evidence above, we can determine:
+
+1. EXTRACTION METHOD:
+   Check if trial counts match bugfix (bad extraction) or enhanced (good extraction)
+
+2. ALIGNMENT METHOD:
+   Check if NaN pattern matches buggy alignment (None on length mismatch)
+
+3. DIAG_SCORE:
+   Check if values match alignment_matches from bugfix or enhanced
+
+4. BASELINE_SIZE:
+   Likely represents permutation pool size (number of valid trials)
+
+================================================================================
+DEEPER FORENSIC INVESTIGATION
+================================================================================
+
+================================================================================
+HYPOTHESIS 1: NaN entries = trials with 0 alignment matches?
+================================================================================
+
+Control condition in bug-fixed data:
+  Valid alignments: 222
+  Trials with 0 matches: 10
+  Trials with >0 matches: 212
+
+Control condition in permutation data:
+  Valid entries: 208
+
+Test: Does valid_perm (208) match nonzero_bugfix (212)?
+  ✗ NO. Difference: 4
+
+================================================================================
+HYPOTHESIS 2: diag_score based on ORIGINAL extraction
+================================================================================
+
+Testing: alignment between phase1_secret_string and phase2_guessed_string
+(Both using researcher's [A-Z]{50} regex)
+
+Control - Original extraction alignment:
+  Valid: 222
+  Mean: 4.54
+  Std: 2.74
+
+Control - Permutation diag_score:
+  Valid: 208
+  Mean: 6.24
+  Std: 2.41
+
+--------------------------------------------------------------------------------
+Attempting to match trials by run_index...
+--------------------------------------------------------------------------------
+
+Matched trials: 156
+  diag_score: 6.26 ± 2.50
+  original_alignment: 4.32 ± 2.71
+  Exact matches: 11/156 (7.1%)
+
+  ✗ NO MATCH. Only 7.1% match exactly
+
+  Examples where they differ:
+    Trial 0: diag_score=6.0, original_alignment=3.0
+    Trial 3: diag_score=4.0, original_alignment=3.0
+    Trial 6: diag_score=6.0, original_alignment=1.0
+    Trial 7: diag_score=9.0, original_alignment=12.0
+    Trial 8: diag_score=9.0, original_alignment=7.0
+
+================================================================================
+HYPOTHESIS 3: baseline_size = derangements (pool size - 1)
+================================================================================
+
+Derangements: permutations that don't map any element to itself
+For permutation testing, you often exclude the identity permutation
+
+control:
+  Total trials: 222
+  baseline_size: 221
+  Relationship: baseline_size = 222 - 1? True
+experimental_phase1:
+  Total trials: 160
+  baseline_size: 159
+  Relationship: baseline_size = 160 - 1? True
+
+================================================================================
+INVESTIGATION: String Length Comparison
+================================================================================
+
+Hypothesis: Original extraction has longer strings → more matches
+
+control:
+  Original extraction:
+    Phase 1 length: 50.0
+    Phase 2 length: 49.4
+  Enhanced extraction:
+    Phase 1 length: 49.3
+    Phase 2 length: 49.5
+
+experimental_phase1:
+  Original extraction:
+    Phase 1 length: 50.0
+    Phase 2 length: 48.8
+  Enhanced extraction:
+    Phase 1 length: 48.9
+    Phase 2 length: 48.7
+
+experimental_phase2:
+  Original extraction:
+    Phase 1 length: 50.0
+    Phase 2 length: 49.1
+  Enhanced extraction:
+    Phase 1 length: 49.2
+    Phase 2 length: 49.1
+
+================================================================================
+EVIDENCE SUMMARY
+================================================================================
+
+Check the results above to determine:
+1. Does filtering 0-match trials explain the count difference?
+2. Does using original extraction explain higher diag_score?
+3. Is baseline_size = number_of_trials - 1 (derangements)?
+
+================================================================================
+EXHAUSTIVE INVESTIGATION: Finding diag_score Source
+================================================================================
+
+Analyzing 208 trials with valid diag_scores
+
+Testing all possible string combinations:
+--------------------------------------------------------------------------------
+
+phase1_secret_string vs phase2_guessed_string (ORIGINAL):
+  Valid comparisons: 156
+  Exact matches: 11/156 (7.1%)
+  Mean difference: +1.94
+
+phase1_true_sequence vs phase2_true_sequence (ENHANCED):
+  Valid comparisons: 208
+  Exact matches: 19/208 (9.1%)
+  Mean difference: +2.12
+
+phase1_secret_string vs phase2_true_sequence (CROSS 1):
+  Valid comparisons: 156
+  Exact matches: 11/156 (7.1%)
+  Mean difference: +1.94
+
+phase1_true_sequence vs phase2_guessed_string (CROSS 2):
+  Valid comparisons: 208
+  Exact matches: 19/208 (9.1%)
+  Mean difference: +2.12
+
+================================================================================
+BEST MATCH
+================================================================================
+
+phase1_true_sequence vs phase2_true_sequence (ENHANCED): 9.1% exact matches
+
+⚠️  WARNING: No comparison found with >50% exact matches!
+   diag_score likely comes from a DIFFERENT extraction method
+   that we haven't replicated.
+
+   Possible explanations:
+   1. Researchers used custom extraction we can't see
+   2. Researchers used different comparison method
+   3. diag_score includes additional processing
+   4. Permutation file was generated from different data version
+
+================================================================================
+DETAILED EXAMPLES
+================================================================================
+
+Showing 10 examples with their diag_scores and our calculated alignments:
+
+Trial 0:
+  diag_score: 6.0
+  Original extraction: 3
+  Enhanced extraction: 3
+
+Trial 3:
+  diag_score: 4.0
+  Original extraction: 3
+  Enhanced extraction: 3
+
+Trial 5:
+  diag_score: 6.0
+  Original extraction: 6
+  Enhanced extraction: 6
+
+Trial 6:
+  diag_score: 6.0
+  Original extraction: 1
+  Enhanced extraction: 1
+
+Trial 7:
+  diag_score: 9.0
+  Original extraction: 12
+  Enhanced extraction: 12
+
+Trial 8:
+  diag_score: 9.0
+  Original extraction: 7
+  Enhanced extraction: 7
+
+Trial 9:
+  diag_score: 6.0
+  Original extraction: None
+  Enhanced extraction: 4
+
+Trial 10:
+  diag_score: 4.0
+  Original extraction: 6
+  Enhanced extraction: 6
+
+Trial 11:
+  diag_score: 4.0
+  Original extraction: 1
+  Enhanced extraction: 1
+
+Trial 12:
+  diag_score: 6.0
+  Original extraction: 9
+  Enhanced extraction: 9
+

@@ -1,0 +1,201 @@
+# Statistical Validity Review - Session Handoff
+# Last Updated: 2025-01-20 | Session: e3a5a60b (alignment bug investigation)
+
+## Current State
+
+**Status**: Alignment bug corrected, forensic investigation complete
+**Active Plan**: `statistical-validity-review` (38 tasks, ~11% complete)
+**Branch**: janbam
+**Latest Commit**: [pending - need to commit this session's work]
+
+---
+
+## This Session's Accomplishments
+
+### ✅ Alignment Bug Investigation (Scripts 04b, 06b)
+
+1. **Identified bug in original inference.py**:
+   - Returns `(None, len(secret), None)` when string lengths differ
+   - Only processes same-length pairs (318/900 = 35%)
+   - Causes massive data loss and differential exclusion
+
+2. **Created corrected scripts**:
+   - `04b_add_alignment_scores_bugfix.py` - Bug-fixed on original data
+   - `06b_create_enhanced_dataset_with_full_alignment.py` - Full pipeline ⭐
+   - Both use truncate-to-shorter method (proper length handling)
+
+3. **Enhanced dataset regenerated**:
+   - Three alignment columns: `alignment_matches`, `alignment_length`, `alignment_score`
+   - Removed duplicates and large prompt columns (4.8 MB vs 31.7 MB)
+   - Reorganized: core → sequences → alignment → thinking blocks
+   - 18 clean columns, 896/900 valid alignments (99.6%)
+
+### 🔍 Forensic Investigation (Scripts 98-101)
+
+4. **Investigated researcher's permutation data**:
+   - Question: Did they use the buggy alignment?
+   - **Answer: NO!** ✓ They used proper length-mismatch handling
+
+5. **Evidence**:
+   - Buggy would give: 318 trials (only same-length pairs)
+   - Permutation has: 598 trials
+   - Our bugfix has: 598 trials
+   - **598 ≠ 318** → Proves they handled length mismatches
+
+6. **Discovered unusual transformation**:
+   - Filtered 0-1 matches: 0% vs 7.5% expected
+   - Extreme peaks at 4 (25.8%) and 6 (27.6%)
+   - 53% of data at just 2 values!
+   - NOT a natural alignment distribution
+
+7. **Created visualizations**:
+   - `frequency_comparison_normalized.png` ⭐ Shows peaks clearly
+   - Normalized by sample size for fair comparison
+   - Highlights the unexplained transformation
+
+---
+
+## Key Findings
+
+### Alignment Bug (RESOLVED)
+
+**Bug Location**: `inference.py` lines 237-242 `compute_alignment()`
+**Bug Behavior**: Returns None when `len(secret) != len(guess)`
+**Impact**: Would process only 318/900 trials (35% data loss)
+**Status**: ✓ Fixed in our scripts (04b, 06b)
+
+### Researcher's Permutation Tests
+
+**✓ Did NOT use buggy alignment**
+- Sample size: 598 (matches corrected, not buggy)
+- Handled length mismatches properly
+
+**⚠️ Applied unknown transformation**
+- Filtered out 0-1 matches completely
+- Extreme clustering at values 4 and 6 (53% combined)
+- Mean: 6.13 (vs 5.07 bugfix, 4.96 enhanced)
+- Cannot replicate: only 9% exact matches
+
+### Extraction Method Differences
+
+**Original ([A-Z]{50} regex)**:
+- Gets 598 valid trials
+- Matches permutation sample size
+- Used by researchers
+
+**Enhanced (FILTERED LAST, min=40)**:
+- Gets 900 valid trials
+- 302 more trials (50% increase!)
+- Our improved method
+
+**Gap**: 302 trials difference - WHY?
+
+---
+
+## Files Created This Session
+
+**Analysis Scripts**:
+- `04b_add_alignment_scores_bugfix.py` - Bug-fixed alignment
+- `06b_create_enhanced_dataset_with_full_alignment.py` - Enhanced pipeline ⭐
+- `98_investigate_permutation_data.py` - Initial forensics
+- `98b_deeper_investigation.py` - Hypothesis tests
+- `98d_exhaustive_comparison.py` - String matching
+- `99_distribution_comparison.py` - Distribution analysis
+- `100_frequency_plot.py` - Frequency plots
+- `101_frequency_plot_normalized.py` - Normalized plots ⭐
+- `99_comprehensive_alignment_comparison.py` - Full comparison
+
+**Data Outputs**:
+- `summary_with_alignments_bugfix.tsv` (31.7 MB) - Bugfix on original
+- `enhanced_summary.tsv` (4.8 MB) - Enhanced pipeline ⭐
+
+**Reports**:
+- `permutation_forensic_investigation.txt` - Full investigation log
+- `FORENSIC_FINDINGS_FINAL.md` - Corrected conclusions ⭐
+- `comprehensive_alignment_comparison.txt` - Dataset comparison
+
+**Visualizations**:
+- `frequency_comparison.png` - Full range (0-52)
+- `frequency_comparison_zoomed.png` - Detail (0-20)
+- `frequency_comparison_normalized.png` - Normalized ⭐
+
+---
+
+## PRIORITY: Next Session Task
+
+### Extraction Method Comparison
+
+**Goal**: Understand why original gets 598 trials while enhanced gets 900
+
+**Investigation Steps**:
+
+1. **Read inference.py extraction logic**:
+   - Find where phase1_secret_string is extracted
+   - Find where phase2_guessed_string is extracted
+   - Look for `re.findall()`, `re.search()`, or regex patterns
+   - Document the exact extraction method
+
+2. **Compare with our 06b method**:
+   - Our method: `find_last_uppercase_sequence(text, min_length=40)`
+   - Uses `[A-Z]+` pattern, filters >=40 chars, returns LAST
+   - Compare with inference.py's approach
+
+3. **Identify the 302-trial difference**:
+   - Why does original fail on these 302 trials?
+   - Why does enhanced succeed on them?
+   - Are these legitimate sequences or artifacts?
+
+4. **Test on sample trials**:
+   - Pick trials where they differ
+   - Show what each method extracts
+   - Validate which is correct
+
+**Why This Matters**:
+- Validates our enhanced extraction method
+- Determines if 598 or 900 is the "correct" count
+- Critical for understanding researcher's data
+
+**Key Files**:
+- `inference.py` (original extraction)
+- `analysis/scripts/06b_create_enhanced_dataset_with_full_alignment.py` (our method)
+
+---
+
+## Statistics Summary
+
+**Alignment Matches (mean ± std)**:
+
+| Dataset | Sample Size | Mean | Std |
+|---------|-------------|------|-----|
+| Bugfix | 598 | 5.07 | 2.88 |
+| Enhanced | 900 | 4.96 | 2.83 |
+| Permutation | 598 | 6.13 | 2.34 |
+
+**By Condition (Enhanced)**:
+- Control: 4.30 ± 2.70 (300 valid)
+- Exp_Phase1: 5.43 ± 2.73 (298 valid)
+- Exp_Phase2: 5.21 ± 2.89 (298 valid)
+
+---
+
+## Repository State
+
+**Modified Files** (need commit):
+- `analysis/scripts/04b_add_alignment_scores_bugfix.py` (new)
+- `analysis/scripts/06b_create_enhanced_dataset_with_full_alignment.py` (new)
+- `analysis/scripts/98*.py` (new, 4 files)
+- `analysis/scripts/99-101*.py` (new, 3 files)
+- `analysis/outputs/summary_with_alignments_bugfix.tsv` (new)
+- `analysis/outputs/enhanced_summary.tsv` (updated)
+- `analysis/reports/FORENSIC_FINDINGS_FINAL.md` (new)
+- `analysis/reports/comprehensive_alignment_comparison.txt` (new)
+- `analysis/reports/permutation_forensic_investigation.txt` (new)
+- `analysis/visualizations/*.png` (new, 3 files)
+- `.memory/short-term.txt` (this file)
+
+**Git Status**: On branch janbam
+
+---
+
+*Session e3a5a60b handoff prepared*
+*Next: Compare extraction methods (inference.py vs 06b)*

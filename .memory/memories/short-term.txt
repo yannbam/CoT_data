@@ -7,7 +7,50 @@
 **Active Plan**: `statistical-validity-review` (38 tasks, ~11% complete)
 **Last Commit**: 5dd8571 (session handoff from extraction correction)
 
-## This Session's Accomplishments
+## This Session's Accomplishments (Session e3a5a60b)
+
+### ✅ Alignment Bug Investigation & Correction
+
+1. **Identified alignment bug in original inference.py**:
+   - Bug: Returns `(None, len(secret), None)` when lengths differ
+   - Impact: Only same-length pairs get alignment (318/900 trials)
+   - Would cause 65% data loss and differential exclusion
+
+2. **Created bug-fixed script** (`04b_add_alignment_scores_bugfix.py`):
+   - Proper truncate-to-shorter alignment
+   - Handles all length mismatches
+   - Verified against researcher's buggy version
+
+3. **Enhanced dataset with full alignment details** (`06b`):
+   - Three alignment columns: matches, length, score
+   - Removed duplicate/large columns (4.8 MB vs 31.7 MB)
+   - Reorganized structure: core → sequences → alignment → thinking
+   - 18 columns, clean and organized
+
+4. **Comprehensive comparison report** (`99_comprehensive_alignment_comparison.py`):
+   - Compared 4 datasets: original, bugfix, enhanced, permutation
+   - Documented all differences
+   - Saved to `analysis/reports/comprehensive_alignment_comparison.txt`
+
+### 🔍 Forensic Investigation of Permutation Data
+
+5. **Investigated researcher's per_run_leak_scores** (scripts 98-101):
+   - **KEY FINDING**: Researchers did NOT use buggy alignment! ✓
+   - Evidence: Sample size 598 (corrected) vs 318 (buggy would give)
+   - They handled length mismatches properly
+
+6. **Discovered unusual processing in diag_score**:
+   - Filtered out 0-1 matches completely (0% vs 7.5% expected)
+   - Extreme peaks at values 4 (25.8%) and 6 (27.6%)
+   - 53% of data at just 2 values - NOT natural distribution
+   - Cannot replicate: only 9% exact matches with our alignments
+
+7. **Created distribution visualizations**:
+   - `frequency_comparison.png` - Full range comparison
+   - `frequency_comparison_normalized.png` - Normalized percentages ⭐
+   - Clearly shows the unusual peaks at 4 and 6
+
+### 📊 Key Discoveries
 
 ### ✅ Alignment Bug Investigation & Fix
 
