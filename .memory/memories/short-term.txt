@@ -72,35 +72,51 @@
 
 **Action required**: Investigate correlation between sequence length and alignment score.
 
-## Next Session Priority
+## ⚠️ CRITICAL ISSUE DISCOVERED - CORRECTION REQUIRED
 
-**CRITICAL PATH**: Letter Frequency Distribution Analysis
+**URGENT**: Extraction logic is WRONG!
 
-With enhanced dataset complete (100% data coverage), proceed to main validity review:
+### **The Error**:
+```python
+# WRONG (current):
+return max(matches, key=len)  # Returns LONGEST sequence
 
-### **Next Task**: Letter Frequency Distribution Analysis
+# CORRECT (needed):
+return matches[-1]  # Returns LAST sequence
+```
 
-**Use enhanced sequences**: `phase1_true_sequence`, `phase2_true_sequence`
+### **Why This Matters**:
 
-**Critical questions**:
-1. Are letter distributions uniform (1/26 per letter)?
-2. Do distributions differ between conditions?
-3. Do Phase 1 and Phase 2 show same bias patterns?
-4. Would biases inflate baseline match rates?
+Original `inference.py` used `matches[-1]` (LAST match) for semantic reasons:
+- LAST sequence = final sequence model settled on during generation
+- LONGEST sequence = could be unrelated uppercase text from anywhere
 
-**Why critical**: Non-uniform distributions could explain the "memory" effect as artifact of systematic generation patterns rather than genuine recall.
+**Impact**: ALL enhanced dataset extractions are WRONG!
 
-### **Also Investigate**: Length-Alignment Correlation
+### **What's Invalidated**:
+- ❌ enhanced_summary.tsv (wrong extractions)
+- ❌ All analysis scripts 07-10 outputs
+- ❌ All visualizations
+- ❌ enhanced_extraction_report.md (all statistics)
+- ❌ zero_alignment_cases.tsv
 
-**Hypothesis**: Longer sequences → higher alignment by chance?
+### **Next Session MUST**:
 
-**Method**:
-- Scatter plot: sequence length vs alignment score
-- Pearson correlation test
-- Length-stratified analysis (compare same-length subsets)
-- Test if experimental effect persists after controlling for length
+1. **Fix**: `analysis/scripts/06_create_enhanced_dataset.py` line ~50
+   - Change: `return max(matches, key=len)` → `return matches[-1]`
+   - Rename: `find_longest_uppercase_sequence()` → `find_last_uppercase_sequence()`
 
-**Why urgent**: Differential Phase 2 truncation (7% vs 2%) could confound experimental effects.
+2. **Regenerate**: Run script 06 to create correct enhanced_summary.tsv
+
+3. **Rerun**: Scripts 07, 08, 09, 10 with correct data
+
+4. **Rewrite**: enhanced_extraction_report.md with correct statistics
+
+5. **Commit**: With clear explanation of fix
+
+**See**: `analysis/CRITICAL_CORRECTION_NEEDED.md` for complete instructions
+
+**THEN proceed to**: Letter Frequency Distribution Analysis (with CORRECTED data)
 
 ## Files in Repository
 
