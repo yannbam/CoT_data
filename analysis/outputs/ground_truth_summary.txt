@@ -1,0 +1,56 @@
+Ground truth table saved to: analysis/outputs/ground_truth_string_lengths.tsv
+Total trials: 900
+
+================================================================================
+GROUND TRUTH SUMMARY
+================================================================================
+
+CONTROL:
+  Total trials: 300
+
+  Secret strings:
+    Exactly 50 chars: 222 (74.0%)
+    Missing (0 chars): 78 (26.0%)
+    Wrong length (not 50, not 0): 0 (0.0%)
+
+  Guess strings:
+    Exactly 50 chars: 212 (70.7%)
+    Missing (0 chars): 0 (0.0%)
+    Wrong length (not 50, not 0): 88 (29.3%)
+    Wrong length distribution: {46: np.int64(7), 47: np.int64(13), 48: np.int64(32), 49: np.int64(36)}
+
+  Valid for alignment (both exactly 50): 160 (53.3%)
+
+EXPERIMENTAL_PHASE1:
+  Total trials: 300
+
+  Secret strings:
+    Exactly 50 chars: 160 (53.3%)
+    Missing (0 chars): 140 (46.7%)
+    Wrong length (not 50, not 0): 0 (0.0%)
+
+  Guess strings:
+    Exactly 50 chars: 106 (35.3%)
+    Missing (0 chars): 0 (0.0%)
+    Wrong length (not 50, not 0): 194 (64.7%)
+    Wrong length distribution: {44: np.int64(1), 45: np.int64(1), 46: np.int64(5), 47: np.int64(36), 48: np.int64(77), 49: np.int64(74)}
+
+  Valid for alignment (both exactly 50): 56 (18.7%)
+
+EXPERIMENTAL_PHASE2:
+  Total trials: 300
+
+  Secret strings:
+    Exactly 50 chars: 216 (72.0%)
+    Missing (0 chars): 84 (28.0%)
+    Wrong length (not 50, not 0): 0 (0.0%)
+
+  Guess strings:
+    Exactly 50 chars: 143 (47.7%)
+    Missing (0 chars): 0 (0.0%)
+    Wrong length (not 50, not 0): 157 (52.3%)
+    Wrong length distribution: {46: np.int64(3), 47: np.int64(25), 48: np.int64(64), 49: np.int64(64), 52: np.int64(1)}
+
+  Valid for alignment (both exactly 50): 102 (34.0%)
+
+================================================================================
