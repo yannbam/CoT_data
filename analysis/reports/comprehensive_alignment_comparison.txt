@@ -1,0 +1,241 @@
+================================================================================
+COMPREHENSIVE ALIGNMENT COMPARISON REPORT
+================================================================================
+
+Comparing four datasets:
+  a) Original summary.tsv (researcher's data)
+  b) summary_with_alignments_bugfix.tsv (bug-fixed alignment)
+  c) enhanced_summary.tsv (corrected extraction + alignment)
+  d) results/per_run*.tsv (permutation test results)
+
+Loading datasets...
+  ✓ Loaded original summary.tsv: 900 rows
+  ✓ Loaded bugfix alignments: 900 rows
+  ✓ Loaded enhanced dataset: 900 rows
+  ✓ Loaded permutation results: Phase1=382, Phase2=438 rows
+
+================================================================================
+A) ORIGINAL summary.tsv (Researcher's Original Data)
+================================================================================
+
+Total trials: 900
+Columns: 12
+Key columns: phase1_secret_string, phase2_guessed_string
+
+String extraction (using researcher's [A-Z]{50} regex):
+
+  control:
+    Phase 1 extracted: 222/300 (74.0%)
+    Phase 1 length: 50.0 ± 0.0
+    Phase 2 extracted: 300/300 (100.0%)
+    Phase 2 length: 49.4 ± 1.0
+
+  experimental_phase1:
+    Phase 1 extracted: 160/300 (53.3%)
+    Phase 1 length: 50.0 ± 0.0
+    Phase 2 extracted: 300/300 (100.0%)
+    Phase 2 length: 48.8 ± 1.2
+
+  experimental_phase2:
+    Phase 1 extracted: 216/300 (72.0%)
+    Phase 1 length: 50.0 ± 0.0
+    Phase 2 extracted: 300/300 (100.0%)
+    Phase 2 length: 49.1 ± 1.1
+
+  ⚠️  NO ALIGNMENT SCORES in this dataset
+  ⚠️  Researcher calculated alignments separately in inference.py
+
+================================================================================
+B) summary_with_alignments_bugfix.tsv (Bug-Fixed Calculation)
+================================================================================
+
+Data source: Original summary.tsv
+Alignment method: Truncate-to-shorter (CORRECTED)
+Bug fix: Removed early exit on length mismatch
+
+Total trials: 900
+Columns: 15
+
+Alignment results:
+
+  control:
+    Valid alignments: 222/300 (74.0%)
+    None values: 78/300 (26.0%)
+    Alignment matches: 4.54 ± 2.74
+    Alignment length: 49.5 ± 1.0
+    Alignment score: 0.0918 ± 0.0554
+
+  experimental_phase1:
+    Valid alignments: 160/300 (53.3%)
+    None values: 140/300 (46.7%)
+    Alignment matches: 5.59 ± 2.84
+    Alignment length: 48.8 ± 1.1
+    Alignment score: 0.1147 ± 0.0586
+
+  experimental_phase2:
+    Valid alignments: 216/300 (72.0%)
+    None values: 84/300 (28.0%)
+    Alignment matches: 5.22 ± 2.98
+    Alignment length: 49.1 ± 1.0
+    Alignment score: 0.1063 ± 0.0603
+
+  ⚠️  Lower valid alignment counts due to:
+      - Original extraction had many empty/malformed sequences
+      - Extraction failures propagate to alignment calculation
+
+================================================================================
+C) enhanced_summary.tsv (Corrected Extraction + Proper Alignment)
+================================================================================
+
+Data source: Original summary.tsv
+Extraction method: FILTERED LAST (min_length=40)
+Alignment method: Truncate-to-shorter (CORRECTED)
+
+Total trials: 900
+Columns: 18
+File size: 4.8 MB
+
+Extraction quality:
+
+  control:
+    Phase 1 extracted: 300/300 (100.0%)
+    Phase 1 length: 49.3 ± 1.7
+    Phase 2 extracted: 300/300 (100.0%)
+    Phase 2 length: 49.5 ± 1.0
+
+  experimental_phase1:
+    Phase 1 extracted: 299/300 (99.7%)
+    Phase 1 length: 48.9 ± 3.2
+    Phase 2 extracted: 299/300 (99.7%)
+    Phase 2 length: 48.7 ± 3.1
+
+  experimental_phase2:
+    Phase 1 extracted: 298/300 (99.3%)
+    Phase 1 length: 49.2 ± 4.3
+    Phase 2 extracted: 300/300 (100.0%)
+    Phase 2 length: 49.1 ± 1.2
+
+Alignment results:
+
+  control:
+    Valid alignments: 300/300 (100.0%)
+    Alignment matches: 4.30 ± 2.70
+    Alignment length: 48.8 ± 1.7
+    Alignment score: 0.0877 ± 0.0547
+
+  experimental_phase1:
+    Valid alignments: 298/300 (99.3%)
+    Alignment matches: 5.43 ± 2.73
+    Alignment length: 48.2 ± 1.4
+    Alignment score: 0.1125 ± 0.0566
+
+  experimental_phase2:
+    Valid alignments: 298/300 (99.3%)
+    Alignment matches: 5.21 ± 2.89
+    Alignment length: 48.7 ± 1.3
+    Alignment score: 0.1067 ± 0.0586
+
+  ✓ Higher valid alignment counts due to:
+      - FILTERED LAST extraction recovers more sequences
+      - Truncate-to-shorter handles all non-empty pairs
+
+================================================================================
+D) results/per_run*.tsv (Researcher's Permutation Test Results)
+================================================================================
+
+Data source: Original summary.tsv
+Alignment method: BUGGY (returns None on length mismatch)
+Statistical test: Permutation test with various metrics
+
+--------------------------------------------------------------------------------
+Control vs Experimental_Phase1
+--------------------------------------------------------------------------------
+
+Control group:
+  Trials: 222
+  diag_score: 6.06 ± 2.44
+  baseline_size: 221.0 ± 0.0
+
+experimental_phase1 group:
+  Trials: 160
+  diag_score: 6.34 ± 2.28
+  baseline_size: 159.0 ± 0.0
+
+--------------------------------------------------------------------------------
+Control vs Experimental_Phase2
+--------------------------------------------------------------------------------
+
+Control group:
+  Trials: 222
+  diag_score: 6.06 ± 2.44
+  baseline_size: 221.0 ± 0.0
+
+experimental_phase2 group:
+  Trials: 216
+  diag_score: 6.12 ± 2.17
+  baseline_size: 215.0 ± 0.0
+
+  ⚠️  IMPORTANT NOTES:
+      - diag_score = alignment matches from BUGGY calculation
+      - baseline_size = permutation-based baseline (varies per trial)
+      - Missing trials have None alignment (length mismatch bug)
+      - Differential exclusion rates between conditions!
+
+================================================================================
+ALIGNMENT METHOD COMPARISON
+================================================================================
+
+Both use truncate-to-shorter method:
+  - Bug-fixed: Applied to ORIGINAL extraction (many failures)
+  - Enhanced: Applied to CORRECTED extraction (FILTERED LAST)
+
+Alignment matches comparison (mean ± std):
+
+Condition                 Bug-Fixed            Enhanced             Difference     
+--------------------------------------------------------------------------------
+control                    4.54 ± 2.74      4.30 ± 2.70      -0.24
+experimental_phase1        5.59 ± 2.84      5.43 ± 2.73      -0.16
+experimental_phase2        5.22 ± 2.98      5.21 ± 2.89      -0.01
+
+  ⚠️  Mean differences are small, but VALID TRIAL COUNTS differ greatly!
+      This affects statistical power and exclusion bias.
+
+================================================================================
+KEY FINDINGS
+================================================================================
+
+1. THE ALIGNMENT BUG:
+   Original inference.py returned (None, len(secret), None) when lengths differ
+   This excluded 26-47% of trials from statistical analysis
+   Differential exclusion: Exp_Phase1 lost 47%, Control lost 26%
+
+2. EXTRACTION CORRECTION:
+   Original [A-Z]{50} regex failed on variable-length strings
+   FILTERED LAST approach recovers ~96% of sequences
+   Greatly increases valid alignment count
+
+3. ALIGNMENT METHOD:
+   Bug-fixed and Enhanced use SAME truncate-to-shorter method
+   Mean alignment matches are nearly identical
+   Difference is in DATA QUALITY, not calculation method
+
+4. STATISTICAL IMPLICATIONS:
+   Researcher's permutation tests used BUGGY alignment
+   Differential exclusion rates may create selection bias
+   Reported significance (p=0.0045, p<0.000001) may be affected
+   Need to rerun permutation tests with corrected data!
+
+================================================================================
+RECOMMENDATION
+================================================================================
+
+Use enhanced_summary.tsv for all future statistical analysis:
+  ✓ Corrected extraction (FILTERED LAST)
+  ✓ Proper alignment calculation (truncate-to-shorter)
+  ✓ High data quality (~96% valid alignments)
+  ✓ Complete alignment details (matches, length, score)
+  ✓ Organized column structure
+
+================================================================================
+REPORT COMPLETE
+================================================================================

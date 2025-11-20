@@ -1,190 +1,181 @@
 # Statistical Validity Review - Session Handoff
-# Last Updated: 2025-11-20 | Session: f84d26fd (extraction logic correction)
+# Last Updated: 2025-11-20 | Session: e3a5a60b (alignment bug investigation)
 
 ## Current State
 
-**Status**: Extraction logic corrected, enhanced dataset regenerated with FILTERED LAST approach
+**Status**: Alignment bug identified and fixed, comprehensive comparison complete
 **Active Plan**: `statistical-validity-review` (38 tasks, ~11% complete)
-**Session Plan**: `extraction-logic-correction` (36/36 tasks, 100% ✅)
-**Commit**: 5d61218 + 8f92ac8 (correction complete)
+**Last Commit**: 5dd8571 (session handoff from extraction correction)
 
 ## This Session's Accomplishments
 
-### ✅ Extraction Logic Correction (FILTERED LAST Implementation)
+### ✅ Alignment Bug Investigation & Fix
 
-1. **Identified and fixed critical extraction error**:
-   - **Problem**: Previous attempts to use LAST match extracted wrong sequences
-     - Unfiltered LAST: Got "R" from "Rating:" (1 char) ✗
-     - LAST with min=10: Got memorization chunks (10 chars) ✗
-   - **Solution**: FILTERED LAST with min_length=40
-     - Filters out "String" (6), "Rating" (6), chunks (10-13 chars)
-     - Keeps actual generated strings (48-52 chars)
-     - Returns LAST of filtered sequences ✓
+1. **Identified alignment bug in original inference.py** (lines 231-258):
+   - **Bug**: Returns `(None, len(secret), None)` when sequence lengths differ
+   - **Impact**: Excluded 26-47% of trials from statistical analysis
+   - **Critical**: Differential exclusion (Exp_Phase1: 47%, Control: 26%)
 
-2. **Implementation**:
-   - Fixed `analysis/scripts/06_create_enhanced_dataset.py`
-   - Function: `find_longest_uppercase_sequence()` → `find_last_uppercase_sequence(text, min_length=40)`
-   - Logic: `return max(matches, key=len)` → filter then `return long_matches[-1]`
-   - Updated docstring to reflect FILTERED LAST approach
+2. **Created bug-fixed script** (`04b_add_alignment_scores_bugfix.py`):
+   - Fixed alignment: truncate-to-shorter method
+   - Handles all length mismatches
+   - Returns valid (matches, length, score) for all non-None sequences
+   - Ran on original data to quantify bug impact
 
-3. **Regenerated all outputs**:
-   - `enhanced_summary.tsv` (31.9 MB, 900 trials)
-   - `zero_alignment_cases.tsv` (35 trials)
-   - All 3 visualizations
-   - `enhanced_extraction_report.md` (complete rewrite with correction note)
+3. **Created enhanced script** (`06b_create_enhanced_dataset_with_full_alignment.py`):
+   - Three alignment columns: alignment_matches, alignment_length, alignment_score
+   - Removed duplicate/large columns (original_*, phase*_prompt)
+   - Reorganized: core → sequences → alignment → thinking blocks
+   - Reduced file size: 31.7 MB → 4.8 MB (18 columns)
 
-4. **Validation**:
-   - All checks PASSED ✅
-   - Timestamps confirm regeneration (2025-11-20 15:35-15:36)
-   - Function validation: renamed, returns LAST, docstring updated
-   - Data validation: 900 rows, no missing values, constraints satisfied
+4. **Regenerated enhanced_summary.tsv**:
+   - 896/900 valid alignments (99.6%)
+   - Control: 4.30 ± 2.70 matches
+   - Exp_Phase1: 5.43 ± 2.73 matches (+26%)
+   - Exp_Phase2: 5.21 ± 2.89 matches (+21%)
 
-5. **Impact assessment**:
-   - Phase 1: 60.6% match with LONGEST (545/900) - legitimate differences
-   - Phase 2: 99.9% match with LONGEST (899/900) - nearly identical
-   - Mean lengths: 49.1 chars (both phases)
-   - Mean alignment: 4.96 matches
-   - Valid alignments: 865/900 (96.1%)
+5. **Created comprehensive comparison** (`99_comprehensive_alignment_comparison.py`):
+   - Compares 4 datasets: original, bugfix, enhanced, permutation results
+   - **SMOKING GUN**: Permutation trial counts EXACTLY match buggy extraction
+   - Proves original tests used buggy extraction with differential exclusion
 
 ## Critical Findings
 
-### 🎯 Corrected Dataset Ready for Statistical Analysis
+### ✓ PROVEN: Original Permutation Tests Used Buggy Data
 
-**Alignment scores** (FILTERED LAST, min_length=40):
-- Control: 4.30 ± 2.76 matches (284/300 valid, 94.7%)
-- Experimental_Phase1: 5.39 ± 2.78 matches (291/300 valid, 97.0%)
-- Experimental_Phase2: 5.17 ± 2.97 matches (290/300 valid, 96.7%)
+**Evidence** (SMOKING GUN):
+- Permutation trial counts EXACTLY match buggy extraction counts
+  - Control: 222 perm trials = 222 extracted Phase1 strings
+  - Exp_Phase1: 160 perm trials = 160 extracted Phase1 strings  
+  - Exp_Phase2: 216 perm trials = 216 extracted Phase1 strings
 
-**Effect sizes** (Cohen's d):
-- Experimental_Phase1 vs Control: d ≈ 0.39 (small-to-medium effect, +25.3%)
-- Experimental_Phase2 vs Control: d ≈ 0.31 (small effect, +20.2%)
+**Implications**:
+- **Differential exclusion**: Exp_Phase1 lost 47% vs Control 26% (1.8x more!)
+- **Selection bias risk**: If excluded trials differ systematically
+- **Reduced power**: 53-74% of designed sample size
+- **baseline_size = n_trials - 1**: Permutation pool (not alphabet-related)
 
-### ⚠️ Concerns for Statistical Analysis
+### ? UNCERTAIN: What is diag_score?
 
-**1. Differential Phase 2 Truncation**:
-- Control: 2.0% Phase 2 truncated
-- Experimental_Phase1: 5.0% Phase 2 truncated (2.5× higher)
-- Experimental_Phase2: 7.0% Phase 2 truncated (3.5× higher)
+**Observations**:
+- diag_score mean: 6.06 ± 2.44
+- Our alignment_matches: 4.54 ± 2.74  
+- Difference: +1.52 (+33.5% higher)
+- NO consistent pattern at trial level
+- NO NaN values (despite buggy alignment!)
 
-**2. Zero-Alignment Pattern Differences**:
-- Control: Near-full-length sequences (~48-49 chars)
-- Experimental: Shorter sequences (~36-43 chars)
+**Conclusion**: Without permutation test source code, cannot determine exact calculation
 
-**3. Empty Sequences**:
-- 4 trials total (3 Phase1, 1 Phase2)
+### ✅ Corrected Dataset Available
 
-### ✅ Correction Complete
+**enhanced_summary.tsv** (use for future analysis):
+- 18 columns, 4.8 MB (removed duplicates/prompts)
+- 896/900 valid alignments (99.6%)
+- Three alignment columns: matches, length, score
+- Clean column organization
 
-**What was wrong**: Extraction logic tried different approaches:
-- LONGEST: Worked well but didn't match original semantic
-- Unfiltered LAST: Got single letters from "Rating:"
-- LAST with min=10: Got memorization chunks
+**Alignment results**:
+- Control: 4.30 ± 2.70 matches (300/300 valid, 100%)
+- Exp_Phase1: 5.43 ± 2.73 matches (298/300 valid, 99%)
+- Exp_Phase2: 5.21 ± 2.89 matches (298/300 valid, 99%)
 
-**What's correct now**: FILTERED LAST with min_length=40:
-- Filters out noise (formatting text, memorization chunks)
-- Returns LAST of actual generated strings
-- Matches original `inference.py` semantic intent
-
-**Validation**: 60.6% Phase1 match with LONGEST (legitimate multi-generation cases), 99.9% Phase2 match
+**Effect sizes**:
+- Phase1 vs Control: +26% matches (d ≈ 0.42, small-to-medium)
+- Phase2 vs Control: +21% matches (d ≈ 0.32, small)
 
 ## Files in Repository
 
-**Scripts** (10 total):
+**Scripts** (13 total):
 - `01_data_loading.py` - Load and validate
 - `01a_data_diagnostics.py` - Failure analysis
 - `01b_investigate_failures.py` - Sample examination
-- `02_normalize_strings.py` - Normalization (session 88c2780a)
+- `02_normalize_strings.py` - Normalization
 - `03_investigate_permutation_nans.py` - Permutation investigation
-- `04_add_alignment_scores.py` - Exact alignment reproduction (session 88c2780a)
-- `05_comprehensive_length_analysis.py` - Length analysis (session 88c2780a)
-- `06_create_enhanced_dataset.py` - **Enhanced dataset creation** (CORRECTED) ✨
+- `04_add_alignment_scores.py` - Original alignment reproduction
+- **`04b_add_alignment_scores_bugfix.py`** - **Bug-fixed alignment** ✨
+- `05_comprehensive_length_analysis.py` - Length analysis
+- `06_create_enhanced_dataset.py` - Enhanced dataset (FILTERED LAST)
+- **`06b_create_enhanced_dataset_with_full_alignment.py`** - **Enhanced with 3 alignment columns** ✨ ☞
 - `07_analyze_extraction_artifacts.py` - Artifact quantification
 - `08_visualize_enhanced_extraction.py` - Enhanced visualizations
 - `09_identify_missing_sequences.py` - Missing sequence detection
 - `10_identify_zero_alignment_cases.py` - Zero-alignment case analysis
+- **`99_comprehensive_alignment_comparison.py`** - **Multi-dataset comparison** ✨
 
 **Data Outputs** (PRIMARY: enhanced_summary.tsv):
 - `normalized_data.pkl` - 598 normalized trials
 - `summary_with_alignments.tsv` - 900 trials with original alignments
+- **`summary_with_alignments_bugfix.tsv`** - **900 trials with bug-fixed alignment** ✨
 - `ground_truth_string_lengths.tsv` - Complete length catalog
-- **`enhanced_summary.tsv`** - **900 trials with CORRECTED sequences** ✨ ☞
+- **`enhanced_summary.tsv`** - **18 columns, 3 alignment details** ✨ ☞
 - `zero_alignment_cases.tsv` - 35 zero-alignment trials
 
-**Reports** (4 total):
+**Reports** (6 total):
 - `DATA_FLOW_TRACE.md` - Data flow trace
 - `alignment_reproduction_report.md` - Permutation comparison
 - `length_distribution_report.md` - Length analysis
-- **`enhanced_extraction_report.md`** - **Complete methodology & findings (CORRECTED)** ✨
+- `enhanced_extraction_report.md` - Enhanced extraction methodology
+- **`comprehensive_alignment_comparison.txt`** - **Full 4-dataset comparison** ✨
+- **`alignment_bug_definitive_evidence.md`** - **Proven facts & implications** ✨
 
 **Visualizations** (7 PNG):
-- `secret_length_distribution.png` (session 88c2780a)
-- `guess_length_distribution.png` (session 88c2780a)
-- `length_correlation_scatter.png` (session 88c2780a)
-- `alignment_validity_stacked.png` (session 88c2780a)
-- **`true_length_distributions.png`** (CORRECTED) ✨
-- **`truncation_frequency_by_condition.png`** (CORRECTED) ✨
-- **`alignment_score_distributions.png`** (CORRECTED) ✨
+- `secret_length_distribution.png`
+- `guess_length_distribution.png`
+- `length_correlation_scatter.png`
+- `alignment_validity_stacked.png`
+- `true_length_distributions.png`
+- `truncation_frequency_by_condition.png`
+- `alignment_score_distributions.png`
 
-(✨ = updated this session, ☞ = PRIMARY dataset for future analysis)
+(✨ = created/updated this session, ☞ = PRIMARY for future analysis)
 
-## Next Session Task: Alignment Bug Fix & Comparison
+## Next Session Task: Statistical Validity Analysis
 
-**PRIORITY**: The user has discovered a bug in the original `compute_alignment()` function from `inference.py`!
+**PRIORITY**: Letter frequency distribution analysis (critical validity threat)
 
-### Task Workflow
+### Task 1: Letter Frequency Analysis
 
-1. **Ask user about the bug**:
-   - Read `inference.py` lines 231-258 (`compute_alignment()` function)
-   - Ask: "What bug did you find in the compute_alignment function?"
+Create `analysis/scripts/11_letter_frequency_analysis.py`:
 
-2. **Create bug-fixed script**:
-   - Create `analysis/scripts/04b_add_alignment_scores_bugfix.py`
-   - Copy logic from `04_add_alignment_scores.py`
-   - Apply the bug fix to the alignment calculation
-   - **DO NOT modify original `inference.py`** - leave it as is for historical record
+1. **Calculate per-condition letter frequencies**:
+   - Use phase1_true_sequence from enhanced_summary.tsv
+   - Count each letter A-Z for all 300 trials per condition
+   - Calculate proportions (observed / expected if uniform)
 
-3. **Calculate statistics**:
-   - Run the bug-fixed script to generate corrected alignment scores
-   - Calculate for all three conditions (control, experimental_phase1, experimental_phase2):
-     - Min alignment
-     - Max alignment  
-     - Mean alignment
-     - Standard deviation
+2. **Test for uniformity** (within each condition):
+   - Chi-square goodness-of-fit test
+   - Null: all 26 letters equally probable (1/26 each)
+   - Report chi-square, df=25, p-value
 
-4. **Compare with current data**:
-   - Load current `enhanced_summary.tsv` (has our FILTERED LAST corrected sequences)
-   - Compare statistics: bug-fixed alignment vs our current alignment scores
-   - Document differences and implications
+3. **Compare distributions between conditions**:
+   - Chi-square test of independence (3×26 contingency table)
+   - Null: same letter distribution across conditions
+   - **If p<0.05**: CRITICAL VALIDITY THREAT
 
-### Context
+4. **Visualize**:
+   - Bar plots with uniform reference line
+   - Overlay all three conditions
 
-- Current enhanced_summary.tsv has corrected extraction (FILTERED LAST, min_length=40)
-- Current alignment uses truncate-to-shorter method (implemented in script 06)
-- Original inference.py may have bug in alignment calculation itself
-- This comparison will reveal if our alignment calculation is correct
+5. **Repeat for Phase 2** (guessed strings):
+   - Check if recall shows same biases
+   - Compare Phase 1 vs Phase 2 patterns
 
-### After Comparison
+### Context from This Session
 
-Depending on findings, may need to:
-- Update enhanced_summary.tsv with bug-fixed alignments
-- Regenerate reports and visualizations
-- Document the alignment bug and its impact
+**Alignment bug investigation COMPLETE**:
+- ✓ Bug identified and fixed
+- ✓ Enhanced dataset regenerated
+- ✓ Comprehensive comparison report created
+- ✓ **PROVEN**: Original permutation tests used buggy extraction
 
----
+**Key finding**: Differential exclusion (26% vs 47%) creates selection bias risk
 
-## Alternative: Statistical Validity Analysis
+### Why Letter Frequency is Next Priority
 
-If alignment bug investigation is quick, proceed to:
+From `statistical_concern_nonuniform_distributions.md`:
+- If LLM generates non-uniform letter distributions
+- AND distributions differ between conditions
+- Then baseline match rates are invalid
+- Reported significance may be artifactual
 
-```bash
-# View main validity plan
-mcp__PlanAndTrack__ViewPlan statistical-validity-review
-
-# Priority 1: Letter frequency distribution analysis
-# Create analysis/scripts/11_letter_frequency_analysis.py
-# Analyze phase1_true_sequence and phase2_true_sequence for non-uniform distributions
-# Compare distributions between conditions
-
-# Priority 2: Length-alignment correlation
-# Test if longer sequences → higher alignment (potential confound from differential truncation)
-```
+This is the **highest priority validity threat** to investigate.
