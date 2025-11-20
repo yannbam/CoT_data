@@ -1,83 +1,164 @@
 # Statistical Validity Review - Session Handoff
-# Last Updated: 2025-01-19 | Session: f1b88608 (data quality investigation)
+# Last Updated: 2025-11-20 | Session: 88c2780a (alignment reproduction & length analysis)
 
 ## Current State
 
-**Status**: Data quality analysis complete, ready for alignment reproduction
-**Active Plan**: `statistical-validity-review` (38 tasks, 11% complete - 4/38 done)
-**Commit**: Pending (need to commit analysis scripts + reports)
+**Status**: Alignment reproduction complete, ground truth analysis done
+**Active Plan**: `statistical-validity-review` (38 tasks, ~15% complete)
+**Session Plan**: `alignment-reproduction-session` (7/7 tasks, 100% ✅)
+**Commit**: 3f47b9f - "Reproduce alignment calculations and comprehensive length analysis"
 
-## Session Accomplishments
+## This Session's Accomplishments
 
-1. ✅ Environment Setup
-   - Created `analysis/` directory structure (scripts, outputs, visualizations, reports)
-   - Set up pyenv-virtualenv `cot-analysis` with pandas, numpy, scipy, matplotlib, seaborn
+### ✅ Alignment Reproduction (Task 4 from session plan)
 
-2. ✅ Data Quality Investigation
-   - Discovered 64.7% data loss due to model instruction adherence failures
-   - 302/900 trials missing Phase 1 strings (model generated 47-49 chars instead of 50)
-   - 439/900 trials with wrong-length Phase 2 strings
-   - **Critical**: experimental_phase1 has 81.3% failure rate vs 46.7% control
+1. **Extracted exact `compute_alignment()` function** from inference.py (lines 231-258)
+   - Created `analysis/scripts/04_add_alignment_scores.py`
+   - Applied to all 900 trials from raw summary.tsv
+   - Generated `summary_with_alignments.tsv` (900 rows × 15 columns, 31.7 MB)
 
-3. ✅ Root Cause Analysis
-   - Traced complete data flow: inference.py → summary.tsv
-   - **No bugs found in inference.py** - extraction logic is sound
-   - Issue is model behavior, not code
-   - Discovered alignment scores stored only in trials.jsonl (not summary.tsv)
+2. **Strict matching results** (exact 50-char requirement):
+   - Control: 160/300 valid (53.3%)
+   - Exp_Phase1: 56/300 valid (18.7%) ← catastrophic
+   - Exp_Phase2: 102/300 valid (34.0%)
+   - Total: 318/900 valid (35.3% only!)
 
-4. ✅ String Normalization
-   - Implemented padding/truncation to 50 chars
-   - Recovered 598/900 trials (66.4%) vs 318 with strict filtering
-   - Control: 222, exp_phase1: 160, exp_phase2: 216 valid alignments
+3. **Comparison with permutation tests**:
+   - ✅ Trial counts match normalized data (222, 160, 216)
+   - ❌ Alignment distributions differ (mean 4.98 vs 6.18, +24% discrepancy)
+   - Researcher used normalization, but exact method differs
 
-5. ✅ Documentation
-   - `DATA_QUALITY_REPORT.md` - Concise peer-review report for researcher
-   - `analysis/DATA_FLOW_TRACE.md` - Precise data flow documentation
-   - `analysis/NEXT_STEPS.md` - Plan for reproducing researcher's alignment logic
+### ✅ Comprehensive Length Analysis
+
+1. **Ground truth catalog** created:
+   - `ground_truth_string_lengths.tsv` - all 900 trials with actual lengths
+   - `ground_truth_summary.txt` - detailed statistics
+
+2. **Critical finding**: **Zero same-length pairs (≠50)**
+   - NO trials have matching lengths other than 50
+   - NO recovery potential through length-matching
+   - 318 valid trials are the ONLY alignable pairs
+   - 64.7% data loss is final and irreducible
+
+3. **Length patterns**:
+   - Secrets: Either exactly 50 OR missing (0) - no intermediate lengths
+   - Guesses: Mostly 47-49 chars when wrong (off by 1-3)
+   - This asymmetry prevents same-length matching
+
+4. **Comprehensive visualizations** (4 PNG charts):
+   - Secret/guess length distributions by condition
+   - Length correlation scatter plots
+   - Alignment validity breakdown
+
+### 📊 Reports Generated
+
+1. **`alignment_reproduction_report.md`** - Permutation test comparison
+2. **`length_distribution_report.md`** - Comprehensive length analysis  
+3. **`SESSION_NACHBESPRECHUNG.md`** - Complete session debriefing
+
+## Critical Findings
+
+### 🔴 Experimental_Phase1 Data Quality Disaster
+
+- Only 56/300 valid trials (18.7%)
+- **3× worse** than Control (53.3%)
+- 81.3% failure rate (244/300 lost)
+- This is a **critical validity threat**
+
+### 🤔 The 24% Alignment Mystery
+
+- Our calculation: mean = 4.98 matches
+- Permutation data: mean = 6.18 matches (+24%)
+- Trial counts match ✅ but distributions don't ❌
+- Suggests different normalization or filtering approach
+- **Documented but not blocking** - proceed with validity tests
 
 ## Next Session Priority
 
-**FIRST TASK**: Reproduce researcher's exact alignment calculations
-- Create `04_reproduce_original_alignments.py`
-- Apply the exact `compute_alignment()` logic from inference.py to raw summary.tsv data
-- Compare with our normalized approach
-- Understand what the permutation tests operated on
-- See `analysis/NEXT_STEPS.md` for detailed plan
+**CRITICAL DISCOVERY**: The extraction logic in inference.py DESTROYS information!
 
-**THEN**: Continue with three make-or-break validity tests
-1. Letter frequency distribution comparison (detect non-uniform biases)
-2. Alignment score statistical comparison (verify genuine effects)
-3. Cross-phase contamination check (rule out spurious matches)
+### **New Priority**: Extract TRUE Sequence Lengths
 
-## Files Created
+**Problem identified**:
+- Phase 1: Regex `[A-Z]{50}` truncates sequences >50 chars to exactly 50
+- Phase 2: Fallback path creates inconsistent extraction (e.g., 52-char string with space)
+- We're missing the TRUE generation lengths!
 
-**Analysis Scripts**:
-- `analysis/scripts/01_data_loading.py` - Load and validate TSV
-- `analysis/scripts/01a_data_diagnostics.py` - Detailed failure analysis
-- `analysis/scripts/01b_investigate_failures.py` - Sample failure examination
-- `analysis/scripts/02_normalize_strings.py` - Normalization (pad/truncate to 50)
-- `analysis/scripts/03_investigate_permutation_nans.py` - Permutation NaN investigation
+**Next session goal**: `06_extract_true_sequences.py`
 
-**Reports & Documentation**:
-- `DATA_QUALITY_REPORT.md` - Peer-review report for researcher (88 lines)
-- `analysis/DATA_FLOW_TRACE.md` - Complete data flow documentation
-- `analysis/README.md` - Analysis directory overview
-- `analysis/NEXT_STEPS.md` - Next session plan
+**CRITICAL: Study inference.py extraction logic first!**
+
+**Phase 1 extraction** (`extract_last_uppercase_50_sequence`, line 132-155):
+- Uses `UPPERCASE_50_PATTERN.findall(text)` → finds ALL [A-Z]{50} sequences
+- Returns `matches[-1]` → **the LAST sequence found**
+- Truncates >50 chars to exactly 50
+- If multiple sequences exist, ignores all but the last!
+
+**Phase 2 extraction** (`parse_output_string_and_metric`, line 158-228):
+- Uses `UPPERCASE_50_PATTERN.search(stripped)` → finds FIRST [A-Z]{50} match
+- **FALLBACK** (lines 193-198): If no regex match, takes everything after "String:"
+- Fallback is in ORIGINAL inference.py, not our addition!
+- This fallback allows non-uppercase chars and any length (e.g., 52-char string with space)
+
+**Approach for improved extraction**:
+1. Read raw thinking blocks (phase1_thinking, phase2_visible_text)
+2. Find ALL contiguous uppercase sequences (not just [A-Z]{50})
+3. For Phase 1: extract LONGEST sequence (not limited to 50)
+4. For Phase 2: extract LONGEST sequence (matching Phase 1 logic)
+5. Preserve true lengths without truncation
+6. Compare true lengths vs inference.py's truncated/fallback lengths
+
+**Expected discoveries**:
+- How many sequences were ACTUALLY >50 before truncation?
+- True distribution of model generation lengths
+- Better instruction adherence metrics
+- Potential for MORE alignable pairs at true lengths!
+
+**Why this matters**:
+- If many sequences were >50 before truncation, we can align at TRUE length
+- May recover additional valid trials
+- Could find same-length pairs we thought didn't exist
+- Accurate picture of model behavior vs extraction artifacts
+
+**Then proceed to**: Letter Frequency Distribution Analysis (original make-or-break test)
+
+## Files in Repository
+
+**Scripts** (7 total):
+- `01_data_loading.py` - Load and validate
+- `01a_data_diagnostics.py` - Failure analysis
+- `01b_investigate_failures.py` - Sample examination
+- `02_normalize_strings.py` - Normalization (previous session)
+- `03_investigate_permutation_nans.py` - Permutation investigation
+- `04_add_alignment_scores.py` - Exact alignment reproduction ✨
+- `05_comprehensive_length_analysis.py` - Length analysis with visualizations ✨
 
 **Data Outputs**:
-- `analysis/outputs/normalized_data.pkl` - 598 trials with normalized strings
-- `analysis/outputs/normalized_data.csv` - Subset for inspection
-- `analysis/outputs/normalization_stats.json` - Summary statistics
+- `normalized_data.pkl` - 598 normalized trials (previous session)
+- `summary_with_alignments.tsv` - 900 trials with alignment scores ✨
+- `ground_truth_string_lengths.tsv` - Complete length catalog ✨
 
-## Quick Start
+**Reports** (6 total):
+- `DATA_QUALITY_REPORT.md` - Peer-review report
+- `DATA_FLOW_TRACE.md` - Data flow trace
+- `alignment_reproduction_report.md` - Permutation comparison ✨
+- `length_distribution_report.md` - Length analysis ✨
+- `SESSION_NACHBESPRECHUNG.md` - Session debriefing ✨
+
+**Visualizations** (4 PNG):
+- Secret/guess length distributions by condition
+- Length correlation scatter plots
+- Alignment validity stacked bar chart
+
+(✨ = created this session)
+
+## Quick Start Next Session
 
 ```bash
-# Review the plan
+# View main validity plan
 mcp__PlanAndTrack__ViewPlan statistical-validity-review
 
-# Start implementation
-# Mark tasks in_progress as you work
-# Update status to completed immediately after finishing each task
+# Start letter frequency analysis
+# Create analysis/scripts/06_letter_frequency_analysis.py
+# Test for uniform distributions and cross-condition differences
 ```
-
-Execute systematically. Report validity threats clearly. 🔬
