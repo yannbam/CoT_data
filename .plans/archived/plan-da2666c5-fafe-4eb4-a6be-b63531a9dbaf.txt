@@ -8,7 +8,7 @@ Key improvements over original extraction:
 4. Preserve all original data + add enhanced extraction columns
 
 Final deliverable: Single script that transforms summary.tsv → enhanced_summary.tsv
-📊 █████████░ 92% (23/25 tasks)
+📊 ██████████ 100% (25/25 tasks)
 
 ├── ✅ |Study Original Extraction Logic| "Understand exactly how inference.py extracts strings and where information is lost. Document the artifacts we're correcting.\n\nFocus areas:\n- Phase 1: extract_last_uppercase_50_sequence() with [A-Z]{50} regex (lines 132-155)\n- Phase 2: parse_output_string_and_metric() with fallback logic (lines 158-228)\n- Original alignment calculation: compute_alignment() (lines 231-258)" (🔴) (100%)
 │   ├── ✅ |Read extraction and alignment functions| "Read lines 132-258 of inference.py covering both extraction functions and original alignment calculation" (🔴)
@@ -31,7 +31,7 @@ Final deliverable: Single script that transforms summary.tsv → enhanced_summar
 ├── ✅ |Generate Analysis Report| "Document the enhanced extraction methodology, findings, and data quality improvements.\n\nReport sections:\n1. Extraction artifact analysis (what was wrong with original)\n2. Enhanced extraction methodology (how we fixed it)\n3. Data quality comparison (before vs after)\n4. Alignment score coverage (318 valid → 900 valid)\n5. True length distributions\n6. Implications for statistical analysis" (🟡) (100%)
 │   ├── ✅ |Create visualizations| "Generate plots: (1) True length distributions by phase/condition, (2) Truncation frequency by condition, (3) Alignment score distributions before/after enhancement" (🟡)
 │   └── ✅ |Write enhanced_extraction_report.md| "Comprehensive report in analysis/reports/ with methodology, findings, statistics, visualizations, and validation results" (🔵)
-└── 🔄 |Update Project State| "Update memory, plans, and commit session work with proper documentation." (🔵) (67%)
+└── ✅ |Update Project State| "Update memory, plans, and commit session work with proper documentation." (🔵) (100%)
     ├── ✅ |Update short-term memory| "Concise summary of enhanced dataset creation in /memories/short-term.txt" (🔵)
     ├── ✅ |Update masterplan progress| "Mark relevant tasks complete in statistical-validity-review plan" (🔵)
-    └── 🔄 |Commit session outputs| "Git commit including: 06_create_enhanced_dataset.py, enhanced_summary.tsv, visualizations, report, plan files" (🔵)
+    └── ✅ |Commit session outputs| "Git commit including: 06_create_enhanced_dataset.py, enhanced_summary.tsv, visualizations, report, plan files" (🔵)
