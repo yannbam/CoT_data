@@ -1,6 +1,6 @@
 🌳 "extraction-logic-correction"
 📝 Single-session focused correction: Fix critical extraction logic error (LONGEST → LAST sequence) and regenerate all affected outputs. Based on analysis/CRITICAL_CORRECTION_NEEDED.md
-📊 ███████░░░ 78% (28/36 tasks)
+📊 ██████████ 100% (36/36 tasks)
 
 ├── ✅ |Understand Current State| "Review extraction error details and scope of impact. Understand why LAST match is semantically correct vs LONGEST match. Verify current wrong logic in script 06." (🔴) (100%)
 │   ├── ✅ |Read script 06| "Read analysis/scripts/06_create_enhanced_dataset.py to locate the erroneous extraction function (line ~50)" (🔴)
@@ -30,11 +30,11 @@
 │   ├── ✅ |Data validation| "Check enhanced_summary.tsv: 900 rows, no missing values in critical columns, alignment ≤ min(lengths) constraint satisfied" (🔴)
 │   ├── ✅ |Timestamp validation| "Confirm all outputs regenerated: enhanced_summary.tsv, zero_alignment_cases.tsv, 3 PNG files, report" (🟡)
 │   └── ✅ |Impact assessment| "Quantify correction impact: how many sequences changed? How much did statistics change? Document magnitude (minor/significant/critical)" (🔴)
-├── ⏸️ |Commit Correction| "Git commit with comprehensive message explaining the fix, impact, and regenerated outputs" (🔴) (0%)
-│   ├── 🔄 |Stage files| "git add analysis/ to stage all corrected files (script, outputs, visualizations, report)" (🔴)
-│   ├── 🔄 |Write commit message| "Detailed multi-line commit message: what was wrong, what was fixed, why it matters, what was regenerated" (🔴)
-│   ├── 🔄 |Commit| "Execute git commit with comprehensive message" (🔴)
-│   └── 🔄 |Delete handoff doc| "Delete analysis/CRITICAL_CORRECTION_NEEDED.md after successful commit (correction complete)" (🟡)
-└── ⏸️ |Session Handoff| "Update project memory and prepare clean handoff for next session to proceed with letter frequency analysis" (🟡) (0%)
-    ├── ⏸️ |Update short-term memory| "Replace short-term.txt with: correction completed, impact assessment, corrected commit hash, ready for letter frequency analysis" (🟡)
-    └── ⏸️ |Archive session plan| "Archive this correction plan after completion" (🔵)
+├── ✅ |Commit Correction| "Git commit with comprehensive message explaining the fix, impact, and regenerated outputs" (🔴) (100%)
+│   ├── ✅ |Stage files| "git add analysis/ to stage all corrected files (script, outputs, visualizations, report)" (🔴)
+│   ├── ✅ |Write commit message| "Detailed multi-line commit message: what was wrong, what was fixed, why it matters, what was regenerated" (🔴)
+│   ├── ✅ |Commit| "Execute git commit with comprehensive message" (🔴)
+│   └── ✅ |Delete handoff doc| "Delete analysis/CRITICAL_CORRECTION_NEEDED.md after successful commit (correction complete)" (🟡)
+└── ✅ |Session Handoff| "Update project memory and prepare clean handoff for next session to proceed with letter frequency analysis" (🟡) (100%)
+    ├── ✅ |Update short-term memory| "Replace short-term.txt with: correction completed, impact assessment, corrected commit hash, ready for letter frequency analysis" (🟡)
+    └── ✅ |Archive session plan| "Archive this correction plan after completion" (🔵)

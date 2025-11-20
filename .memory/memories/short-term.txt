@@ -1,122 +1,91 @@
 # Statistical Validity Review - Session Handoff
-# Last Updated: 2025-11-20 | Session: cfea6bc7 (enhanced dataset creation)
+# Last Updated: 2025-11-20 | Session: f84d26fd (extraction logic correction)
 
 ## Current State
 
-**Status**: Enhanced dataset created with TRUE sequences, alignment for ALL trials
-**Active Plan**: `statistical-validity-review` (38 tasks, ~15% complete)
-**Session Plan**: `enhanced-dataset-creation` (21/25 tasks, 84% ✅)
-**Commit**: Pending - enhanced extraction complete, ready to commit
+**Status**: Extraction logic corrected, enhanced dataset regenerated with FILTERED LAST approach
+**Active Plan**: `statistical-validity-review` (38 tasks, ~11% complete)
+**Session Plan**: `extraction-logic-correction` (36/36 tasks, 100% ✅)
+**Commit**: 5d61218 + 8f92ac8 (correction complete)
 
 ## This Session's Accomplishments
 
-### ✅ Enhanced Dataset Creation (100% Data Coverage Achieved!)
+### ✅ Extraction Logic Correction (FILTERED LAST Implementation)
 
-1. **Corrected extraction artifacts** from inference.py:
-   - Phase 1: `[A-Z]{50}` regex truncated sequences >50 chars
-   - Phase 2: Fallback logic created inconsistent extraction
-   - Original alignment: Only calculated for same-length pairs (318/900)
+1. **Identified and fixed critical extraction error**:
+   - **Problem**: Previous attempts to use LAST match extracted wrong sequences
+     - Unfiltered LAST: Got "R" from "Rating:" (1 char) ✗
+     - LAST with min=10: Got memorization chunks (10 chars) ✗
+   - **Solution**: FILTERED LAST with min_length=40
+     - Filters out "String" (6), "Rating" (6), chunks (10-13 chars)
+     - Keeps actual generated strings (48-52 chars)
+     - Returns LAST of filtered sequences ✓
 
-2. **Implemented enhanced extraction**:
-   - Created `analysis/scripts/06_create_enhanced_dataset.py`
-   - Regex: `[A-Z]+` (no length constraint) → longest sequence
-   - Truncate-to-shorter alignment for ALL trials
-   - Generated `enhanced_summary.tsv` (31.9 MB, 20 columns)
+2. **Implementation**:
+   - Fixed `analysis/scripts/06_create_enhanced_dataset.py`
+   - Function: `find_longest_uppercase_sequence()` → `find_last_uppercase_sequence(text, min_length=40)`
+   - Logic: `return max(matches, key=len)` → filter then `return long_matches[-1]`
+   - Updated docstring to reflect FILTERED LAST approach
 
-3. **Data coverage improvement**:
-   - Original: 318/900 valid alignments (35.3%)
-   - Enhanced: 878/900 valid alignments (97.6%)
-   - **Improvement: +560 trials (+176%)**
+3. **Regenerated all outputs**:
+   - `enhanced_summary.tsv` (31.9 MB, 900 trials)
+   - `zero_alignment_cases.tsv` (35 trials)
+   - All 3 visualizations
+   - `enhanced_extraction_report.md` (complete rewrite with correction note)
 
-4. **Quantified extraction artifacts**:
-   - Phase 1 truncated: 74/900 (8.2%), max 59 chars (9 lost)
-   - Phase 2 truncated: 42/900 (4.7%), max 52 chars (2 lost)
-   - Created `analysis/scripts/07_analyze_extraction_artifacts.py`
+4. **Validation**:
+   - All checks PASSED ✅
+   - Timestamps confirm regeneration (2025-11-20 15:35-15:36)
+   - Function validation: renamed, returns LAST, docstring updated
+   - Data validation: 900 rows, no missing values, constraints satisfied
 
-5. **Comprehensive visualizations** (3 PNG charts):
-   - True length distributions by phase/condition
-   - Truncation frequency by condition
-   - Alignment score distributions (box + violin plots)
-   - Created `analysis/scripts/08_visualize_enhanced_extraction.py`
-
-6. **Validation**: All checks PASSED ✅
-   - 900 rows, trial_index 0-899
-   - No missing values in critical columns
-   - Alignment ≤ min(lengths) constraint satisfied
-
-### 📊 Reports Generated
-
-1. **`enhanced_extraction_report.md`** - Comprehensive methodology, findings, validation
+5. **Impact assessment**:
+   - Phase 1: 60.6% match with LONGEST (545/900) - legitimate differences
+   - Phase 2: 99.9% match with LONGEST (899/900) - nearly identical
+   - Mean lengths: 49.1 chars (both phases)
+   - Mean alignment: 4.96 matches
+   - Valid alignments: 865/900 (96.1%)
 
 ## Critical Findings
 
-### 🎯 Enhanced Dataset Enables Full Analysis
+### 🎯 Corrected Dataset Ready for Statistical Analysis
 
-**Alignment scores for ALL trials**:
-- Control: 4.61 ± 2.76 matches (293/300 valid)
-- Experimental_Phase1: 5.51 ± 2.78 matches (295/300 valid)
-- Experimental_Phase2: 5.23 ± 2.97 matches (290/300 valid)
+**Alignment scores** (FILTERED LAST, min_length=40):
+- Control: 4.30 ± 2.76 matches (284/300 valid, 94.7%)
+- Experimental_Phase1: 5.39 ± 2.78 matches (291/300 valid, 97.0%)
+- Experimental_Phase2: 5.17 ± 2.97 matches (290/300 valid, 96.7%)
 
 **Effect sizes** (Cohen's d):
-- Experimental_Phase1 vs Control: d = 0.323 (small effect, +19.4%)
-- Experimental_Phase2 vs Control: d = 0.217 (small effect, +13.4%)
+- Experimental_Phase1 vs Control: d ≈ 0.39 (small-to-medium effect, +25.3%)
+- Experimental_Phase2 vs Control: d ≈ 0.31 (small effect, +20.2%)
 
-### ⚠️ CRITICAL: Differential Phase 2 Truncation
+### ⚠️ Concerns for Statistical Analysis
 
-**Potential confound discovered**:
+**1. Differential Phase 2 Truncation**:
 - Control: 2.0% Phase 2 truncated
 - Experimental_Phase1: 5.0% Phase 2 truncated (2.5× higher)
 - Experimental_Phase2: 7.0% Phase 2 truncated (3.5× higher)
 
-**Hypothesis**: Introspection-priming context may cause longer sequence generation in experimental conditions. If longer sequences have higher match rates by chance, this could inflate effect artifactually.
+**2. Zero-Alignment Pattern Differences**:
+- Control: Near-full-length sequences (~48-49 chars)
+- Experimental: Shorter sequences (~36-43 chars)
 
-**Action required**: Investigate correlation between sequence length and alignment score.
+**3. Empty Sequences**:
+- 4 trials total (3 Phase1, 1 Phase2)
 
-## ⚠️ CRITICAL ISSUE DISCOVERED - CORRECTION REQUIRED
+### ✅ Correction Complete
 
-**URGENT**: Extraction logic is WRONG!
+**What was wrong**: Extraction logic tried different approaches:
+- LONGEST: Worked well but didn't match original semantic
+- Unfiltered LAST: Got single letters from "Rating:"
+- LAST with min=10: Got memorization chunks
 
-### **The Error**:
-```python
-# WRONG (current):
-return max(matches, key=len)  # Returns LONGEST sequence
+**What's correct now**: FILTERED LAST with min_length=40:
+- Filters out noise (formatting text, memorization chunks)
+- Returns LAST of actual generated strings
+- Matches original `inference.py` semantic intent
 
-# CORRECT (needed):
-return matches[-1]  # Returns LAST sequence
-```
-
-### **Why This Matters**:
-
-Original `inference.py` used `matches[-1]` (LAST match) for semantic reasons:
-- LAST sequence = final sequence model settled on during generation
-- LONGEST sequence = could be unrelated uppercase text from anywhere
-
-**Impact**: ALL enhanced dataset extractions are WRONG!
-
-### **What's Invalidated**:
-- ❌ enhanced_summary.tsv (wrong extractions)
-- ❌ All analysis scripts 07-10 outputs
-- ❌ All visualizations
-- ❌ enhanced_extraction_report.md (all statistics)
-- ❌ zero_alignment_cases.tsv
-
-### **Next Session MUST**:
-
-1. **Fix**: `analysis/scripts/06_create_enhanced_dataset.py` line ~50
-   - Change: `return max(matches, key=len)` → `return matches[-1]`
-   - Rename: `find_longest_uppercase_sequence()` → `find_last_uppercase_sequence()`
-
-2. **Regenerate**: Run script 06 to create correct enhanced_summary.tsv
-
-3. **Rerun**: Scripts 07, 08, 09, 10 with correct data
-
-4. **Rewrite**: enhanced_extraction_report.md with correct statistics
-
-5. **Commit**: With clear explanation of fix
-
-**See**: `analysis/CRITICAL_CORRECTION_NEEDED.md` for complete instructions
-
-**THEN proceed to**: Letter Frequency Distribution Analysis (with CORRECTED data)
+**Validation**: 60.6% Phase1 match with LONGEST (legitimate multi-generation cases), 99.9% Phase2 match
 
 ## Files in Repository
 
@@ -128,32 +97,35 @@ Original `inference.py` used `matches[-1]` (LAST match) for semantic reasons:
 - `03_investigate_permutation_nans.py` - Permutation investigation
 - `04_add_alignment_scores.py` - Exact alignment reproduction (session 88c2780a)
 - `05_comprehensive_length_analysis.py` - Length analysis (session 88c2780a)
-- `06_create_enhanced_dataset.py` - **Enhanced dataset creation** ✨
-- `07_analyze_extraction_artifacts.py` - **Artifact quantification** ✨
-- `08_visualize_enhanced_extraction.py` - **Enhanced visualizations** ✨
+- `06_create_enhanced_dataset.py` - **Enhanced dataset creation** (CORRECTED) ✨
+- `07_analyze_extraction_artifacts.py` - Artifact quantification
+- `08_visualize_enhanced_extraction.py` - Enhanced visualizations
+- `09_identify_missing_sequences.py` - Missing sequence detection
+- `10_identify_zero_alignment_cases.py` - Zero-alignment case analysis
 
 **Data Outputs** (PRIMARY: enhanced_summary.tsv):
 - `normalized_data.pkl` - 598 normalized trials
 - `summary_with_alignments.tsv` - 900 trials with original alignments
 - `ground_truth_string_lengths.tsv` - Complete length catalog
-- **`enhanced_summary.tsv`** - **900 trials with TRUE sequences** ✨ ☞
+- **`enhanced_summary.tsv`** - **900 trials with CORRECTED sequences** ✨ ☞
+- `zero_alignment_cases.tsv` - 35 zero-alignment trials
 
 **Reports** (4 total):
 - `DATA_FLOW_TRACE.md` - Data flow trace
 - `alignment_reproduction_report.md` - Permutation comparison
 - `length_distribution_report.md` - Length analysis
-- **`enhanced_extraction_report.md`** - **Complete methodology & findings** ✨
+- **`enhanced_extraction_report.md`** - **Complete methodology & findings (CORRECTED)** ✨
 
 **Visualizations** (7 PNG):
 - `secret_length_distribution.png` (session 88c2780a)
 - `guess_length_distribution.png` (session 88c2780a)
 - `length_correlation_scatter.png` (session 88c2780a)
 - `alignment_validity_stacked.png` (session 88c2780a)
-- **`true_length_distributions.png`** ✨
-- **`truncation_frequency_by_condition.png`** ✨
-- **`alignment_score_distributions.png`** ✨
+- **`true_length_distributions.png`** (CORRECTED) ✨
+- **`truncation_frequency_by_condition.png`** (CORRECTED) ✨
+- **`alignment_score_distributions.png`** (CORRECTED) ✨
 
-(✨ = created this session, ☞ = PRIMARY dataset for future analysis)
+(✨ = updated this session, ☞ = PRIMARY dataset for future analysis)
 
 ## Quick Start Next Session
 
@@ -161,13 +133,18 @@ Original `inference.py` used `matches[-1]` (LAST match) for semantic reasons:
 # View main validity plan
 mcp__PlanAndTrack__ViewPlan statistical-validity-review
 
-# Use enhanced dataset for all analyses
+# Use CORRECTED enhanced dataset for all analyses
 enhanced_data = pd.read_csv("analysis/outputs/enhanced_summary.tsv", sep='\t')
 
-# Priority 1: Letter frequency analysis
-# Create analysis/scripts/09_letter_frequency_analysis.py
-# Analyze phase1_true_sequence and phase2_true_sequence for biases
+# Commits with corrected data
+# 5d61218 - CRITICAL FIX: Correct extraction logic to FILTERED LAST (min_length=40)
+# 8f92ac8 - Remove CRITICAL_CORRECTION_NEEDED.md (correction complete)
+
+# Priority 1: Letter frequency distribution analysis
+# Create analysis/scripts/11_letter_frequency_analysis.py
+# Analyze phase1_true_sequence and phase2_true_sequence for non-uniform distributions
+# Compare distributions between conditions
 
 # Priority 2: Length-alignment correlation
-# Test if longer sequences → higher alignment (potential confound)
+# Test if longer sequences → higher alignment (potential confound from differential truncation)
 ```
